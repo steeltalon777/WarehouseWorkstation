@@ -1,0 +1,17 @@
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.deps.json
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Domain.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Domain.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.csproj.AssemblyReference.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.AssemblyInfoInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.AssemblyInfo.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.csproj.CoreCompileInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\Warehous.92852CD9.Up2Date
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Infrastructure.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Infrastructure.dll

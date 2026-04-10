@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "WarehouseAIWorkstation.Domain/1.0.0": {
+        "dependencies": {
+          "WarehouseAIWorkstation.Shared": "1.0.0"
+        },
+        "runtime": {
+          "WarehouseAIWorkstation.Domain.dll": {}
+        }
+      },
+      "WarehouseAIWorkstation.Shared/1.0.0": {
+        "runtime": {
+          "WarehouseAIWorkstation.Shared.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "WarehouseAIWorkstation.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "WarehouseAIWorkstation.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

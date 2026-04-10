@@ -1,0 +1,102 @@
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using WarehouseAIWorkstation.App.Bootstrap;
+
+namespace WarehouseAIWorkstation.App;
+
+public partial class App : System.Windows.Application
+{
+    private IHost? _host;
+    private ILogger<App>? _logger;
+
+    public App()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnCurrentDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnTaskSchedulerUnobservedTaskException;
+    }
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        try
+        {
+            base.OnStartup(e);
+
+            _host = HostingExtensions.CreateWarehouseAiHost();
+            _logger = _host.Services.GetRequiredService<ILogger<App>>();
+
+            _logger.LogInformation("Starting application host");
+            await _host.StartAsync();
+
+            _logger.LogDebug("Initializing status bar");
+            await _host.Services.GetRequiredService<StatusBarInitializer>().InitializeAsync();
+
+            _logger.LogDebug("Creating shell window");
+            var shellWindow = WindowFactory.CreateShellWindow(_host.Services);
+            shellWindow.Show();
+
+            _logger.LogInformation("Shell window created");
+        }
+        catch (Exception exception)
+        {
+            Log.Fatal(exception, "Critical startup failure");
+            Log.CloseAndFlush();
+            Shutdown(-1);
+        }
+    }
+
+    protected override async void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            _logger?.LogInformation("Application exiting with code {ExitCode}", e.ApplicationExitCode);
+
+            if (_host is not null)
+            {
+                await _host.StopAsync();
+                _host.Dispose();
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Error during application shutdown");
+        }
+        finally
+        {
+            Log.CloseAndFlush();
+            base.OnExit(e);
+        }
+    }
+
+    private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Fatal(e.Exception, "Unhandled dispatcher exception");
+        Log.CloseAndFlush();
+        e.Handled = false;
+    }
+
+    private static void OnCurrentDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception exception)
+        {
+            Log.Fatal(exception, "Unhandled AppDomain exception. IsTerminating={IsTerminating}", e.IsTerminating);
+        }
+        else
+        {
+            Log.Fatal("Unhandled AppDomain exception object: {ExceptionObject}. IsTerminating={IsTerminating}", e.ExceptionObject, e.IsTerminating);
+        }
+
+        Log.CloseAndFlush();
+    }
+
+    private static void OnTaskSchedulerUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Log.Error(e.Exception, "Unobserved task exception");
+        e.SetObserved();
+        Log.CloseAndFlush();
+    }
+}

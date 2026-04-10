@@ -1,0 +1,67 @@
+<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Attachments.AttachmentPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Margin="4" Padding="12" Background="{StaticResource BrushBgPanelAlt}" CornerRadius="8">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" />
+                <WrapPanel Margin="0,12,0,0">
+                    <TextBox Width="360" Margin="0,0,8,8" Text="{Binding PendingFilePath, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Width="220" Margin="0,0,8,8" Text="{Binding PendingMimeType, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Добавить файл" Margin="0,0,8,8" Command="{Binding AddAttachmentCommand}" />
+                    <Button Content="Удалить" Margin="0,0,8,8" Command="{Binding RemoveAttachmentCommand}" />
+                    <Button Content="Классифицировать" Margin="0,0,8,8" Command="{Binding ClassifyAttachmentCommand}" />
+                    <Button Content="Сгенерировать summary" Margin="0,0,8,8" Command="{Binding GenerateSummaryCommand}" />
+                    <Button Content="Обновить summary" Margin="0,0,8,8" Command="{Binding RefreshSummaryCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*" />
+                <ColumnDefinition Width="1.8*" />
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Header="Список вложений текущей сессии" Grid.Column="0" Margin="4">
+                <ListView ItemsSource="{Binding Attachments}" SelectedItem="{Binding SelectedAttachment}">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Имя файла" Width="220" DisplayMemberBinding="{Binding FileName}" />
+                            <GridViewColumn Header="Тип" Width="70" DisplayMemberBinding="{Binding FileType}" />
+                            <GridViewColumn Header="Размер" Width="90" DisplayMemberBinding="{Binding FileSizeDisplay}" />
+                            <GridViewColumn Header="Маршрут" Width="140" DisplayMemberBinding="{Binding IntakeModeDisplay}" />
+                            <GridViewColumn Header="Support badge" Width="170" DisplayMemberBinding="{Binding SupportBadge}" />
+                            <GridViewColumn Header="Статус" Width="160" DisplayMemberBinding="{Binding ProcessingStatusDisplay}" />
+                            <GridViewColumn Header="Summary" Width="280" DisplayMemberBinding="{Binding ExtractedSummary}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </GroupBox>
+
+            <GroupBox Header="Карточка вложения" Grid.Column="1" Margin="4">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedAttachment.FileName, StringFormat=Имя: {0}}" />
+                    <TextBlock Text="{Binding SelectedAttachment.FileType, StringFormat=Тип: {0}}" />
+                    <TextBlock Text="{Binding SelectedAttachment.FileSizeDisplay, StringFormat=Размер: {0}}" />
+                    <TextBlock Text="{Binding IntakeModeDisplay, StringFormat=Маршрут: {0}}" />
+                    <TextBlock Text="{Binding ProcessingStatusDisplay, StringFormat=Статус: {0}}" />
+                    <TextBlock Text="{Binding SupportBadge, StringFormat=Support badge: {0}}" />
+                    <TextBlock Text="{Binding IsSupported, StringFormat=Поддерживается: {0}}" />
+                    <TextBlock Text="{Binding ExtractedSummary, StringFormat=Краткая сводка: {0}}"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
+                    <Border Padding="10" Margin="0,12,0,0" Background="{StaticResource BrushBgPanelAlt}" CornerRadius="6">
+                        <TextBlock Text="Этап 2.2: вложения учитываются как metadata+summary context. OCR, multimodal payload и полный document parsing еще не включены."
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </GroupBox>
+        </Grid>
+    </Grid>
+</UserControl>

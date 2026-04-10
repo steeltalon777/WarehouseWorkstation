@@ -1,0 +1,15 @@
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\bin\Debug\net8.0\WarehouseAIWorkstation.Domain.deps.json
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\bin\Debug\net8.0\WarehouseAIWorkstation.Domain.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\bin\Debug\net8.0\WarehouseAIWorkstation.Domain.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.csproj.AssemblyReference.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.AssemblyInfoInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.AssemblyInfo.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.csproj.CoreCompileInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\Warehous.FEA98700.Up2Date
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Domain.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Domain.dll

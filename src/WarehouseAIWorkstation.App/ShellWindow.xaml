@@ -1,0 +1,141 @@
+<Window x:Class="WarehouseAIWorkstation.App.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:WarehouseAIWorkstation.Presentation.Converters;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:dashVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Dashboard;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:chatVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Chat;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:attachVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Attachments;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:evidenceVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Evidence;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:recVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Recommendations;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:toolVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:diagVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:setVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Settings;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:todoVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Todo;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:dashView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Dashboard;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:chatView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Chat;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:attachView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Attachments;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:evidenceView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Evidence;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:recView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Recommendations;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:toolView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:diagView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:setView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Settings;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:todoView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Todo;assembly=WarehouseAIWorkstation.Presentation"
+        Title="Warehouse AI Workstation"
+        Height="920"
+        Width="1540"
+        MinHeight="740"
+        MinWidth="1180">
+    <Window.Resources>
+        <conv:PageStateToVisibilityConverter x:Key="StateToVisibility" />
+
+        <DataTemplate DataType="{x:Type dashVm:DashboardViewModel}">
+            <dashView:DashboardPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type chatVm:ChatWorkspaceViewModel}">
+            <chatView:ChatWorkspacePage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type attachVm:AttachmentPageViewModel}">
+            <attachView:AttachmentPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type evidenceVm:EvidencePageViewModel}">
+            <evidenceView:EvidencePage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type recVm:RecommendationsPageViewModel}">
+            <recView:RecommendationsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type toolVm:ToolLogPageViewModel}">
+            <toolView:ToolLogPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type diagVm:DiagnosticsPageViewModel}">
+            <diagView:DiagnosticsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type setVm:SettingsPageViewModel}">
+            <setView:SettingsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type todoVm:TodoPageViewModel}">
+            <todoView:TodoPage />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}" Padding="12">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.SyncServerUrl, StringFormat=Sync URL: {0}}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.SyncStatus}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.AiStatus}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.ModelName}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.ProviderName}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.ModelProfileName}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.ContextWindowInfo}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.TimeContextShortLabel}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.AiMode}" Margin="0,0,20,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.ToolsStatus}" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource BrushBgPanel}" Padding="8">
+                <StackPanel>
+                    <TextBlock Text="Навигация" FontWeight="Bold" Margin="8" />
+                    <ListBox ItemsSource="{Binding NavigationItems}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="3" Padding="2" Background="{StaticResource BrushBgPanelAlt}">
+                                    <Button Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            IsEnabled="{Binding IsEnabled}"
+                                            HorizontalContentAlignment="Left">
+                                        <TextBlock Text="{Binding Title}" />
+                                    </Button>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Padding="10" Background="{StaticResource BrushBgMain}">
+                <ContentControl Content="{Binding CurrentPageViewModel}" />
+            </Border>
+
+            <Border Grid.Column="2" Background="{StaticResource BrushBgPanel}" Padding="8">
+                <StackPanel>
+                    <TextBlock Text="Глобальные уведомления" FontWeight="Bold" Margin="8" />
+                    <ItemsControl ItemsSource="{Binding NotificationCenter.Notifications}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="4" Padding="8" Background="{StaticResource BrushBgPanelAlt}">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StatusBar Grid.Row="2" Background="{StaticResource BrushBgPanel}">
+            <StatusBarItem Content="{Binding StatusBar.SyncStatus}" />
+            <StatusBarItem Content="{Binding StatusBar.AiStatus}" />
+            <StatusBarItem Content="{Binding StatusBar.ModelName}" />
+            <StatusBarItem Content="{Binding StatusBar.ModelProfileName}" />
+            <StatusBarItem Content="{Binding StatusBar.ContextWindowInfo}" />
+            <StatusBarItem Content="{Binding StatusBar.TimeContextShortLabel}" />
+            <StatusBarItem Content="{Binding StatusBar.ToolsStatus}" />
+            <Separator />
+            <StatusBarItem Content="{Binding StatusBar.FooterStatus}" />
+        </StatusBar>
+    </Grid>
+</Window>

@@ -1,0 +1,68 @@
+<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Recommendations.RecommendationsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Padding="12"
+                Margin="0,0,0,8"
+                Background="{StaticResource BrushBgPanelAlt}"
+                CornerRadius="8">
+            <StackPanel>
+                <TextBlock Text="Итог аудита" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="{Binding Summary}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ErrorText}" Foreground="Tomato" Margin="0,6,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Header="Findings" Grid.Column="0" Margin="0,0,8,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Findings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,8"
+                                        Padding="10"
+                                        Background="{StaticResource BrushBgPanelAlt}"
+                                        CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <WrapPanel Margin="0,6,0,0">
+                                            <TextBlock Text="{Binding Severity, StringFormat=Severity: {0}}" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding Confidence, StringFormat=Confidence: {0}}" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding Type, StringFormat=Type: {0}}" />
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding Description}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                        <TextBlock Text="Evidence" Margin="0,10,0,0" FontWeight="Bold" />
+                                        <Border Background="{StaticResource BrushBgPanel}" Padding="8" Margin="0,4,0,0" CornerRadius="4">
+                                            <TextBlock Text="{Binding Evidence}" TextWrapping="Wrap" />
+                                        </Border>
+                                        <TextBlock Text="Recommendations" Margin="0,10,0,0" FontWeight="Bold" />
+                                        <Border Background="{StaticResource BrushBgPanel}" Padding="8" Margin="0,4,0,0" CornerRadius="4">
+                                            <TextBlock Text="{Binding Recommendations}" TextWrapping="Wrap" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </GroupBox>
+
+            <GroupBox Header="Recommended next actions" Grid.Column="1">
+                <ListBox ItemsSource="{Binding RecommendedActions}"
+                         Background="Transparent"
+                         BorderThickness="0" />
+            </GroupBox>
+        </Grid>
+    </Grid>
+</UserControl>

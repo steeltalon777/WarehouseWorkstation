@@ -1,0 +1,11 @@
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.deps.json
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\bin\Debug\net8.0\WarehouseAIWorkstation.Shared.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.GeneratedMSBuildEditorConfig.editorconfig
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.AssemblyInfoInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.AssemblyInfo.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.csproj.CoreCompileInputs.cache
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Shared.dll
