@@ -18,7 +18,6 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly IRoleAwareNavigationResolver _navResolver;
     private readonly IAiVisibilityResolver _aiVisibilityResolver;
     private readonly ILogoutService _logoutService;
-    private readonly ISettingsService _settingsService;
 
     [ObservableProperty]
     private object? _currentPageViewModel;
@@ -59,7 +58,6 @@ public sealed partial class ShellViewModel : ObservableObject
         IRoleAwareNavigationResolver navResolver,
         IAiVisibilityResolver aiVisibilityResolver,
         ILogoutService logoutService,
-        ISettingsService settingsService,
         StatusBarViewModel statusBar,
         NotificationCenterViewModel notificationCenter)
     {
@@ -68,7 +66,6 @@ public sealed partial class ShellViewModel : ObservableObject
         _navResolver = navResolver;
         _aiVisibilityResolver = aiVisibilityResolver;
         _logoutService = logoutService;
-        _settingsService = settingsService;
         StatusBar = statusBar;
         NotificationCenter = notificationCenter;
 
@@ -147,8 +144,6 @@ public sealed partial class ShellViewModel : ObservableObject
         CurrentSiteContext = session.SiteContextSummary ?? string.Empty;
         CurrentTokenStatus = FormatTokenStatus(session.TokenStatus);
         IsRootUser = session.IsRoot;
-
-        _aiVisibilityResolver.Refresh(_settingsService.LoadAsync().Result.Value ?? Domain.Settings.AppSettings.CreateDefault());
         CurrentAiStatus = _aiVisibilityResolver.CanSeeAiFeatures() ? "AI: доступен" : "AI: скрыт";
     }
 

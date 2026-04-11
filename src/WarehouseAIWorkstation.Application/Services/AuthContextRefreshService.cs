@@ -32,10 +32,11 @@ public sealed class AuthContextRefreshService : IAuthContextRefreshService
                 var error = result.Error ?? "Auth context returned no data.";
                 _logger.LogWarning("Auth context refresh failed: {Error}", error);
 
-                // Determine token status from error
                 var tokenStatus = DetermineTokenStatus(result.ErrorCode);
-
-                return AuthContextRefreshResult.Failure(error, result.ErrorCode ?? "auth_context_no_data");
+                return AuthContextRefreshResult.Failure(
+                    error,
+                    result.ErrorCode ?? "auth_context_no_data",
+                    tokenStatus);
             }
 
             var response = result.Value;
@@ -64,7 +65,8 @@ public sealed class AuthContextRefreshService : IAuthContextRefreshService
             _logger.LogError(ex, "Auth context refresh threw an exception.");
             return AuthContextRefreshResult.Failure(
                 $"Ошибка проверки сервера: {ex.Message}",
-                "auth_context_exception");
+                "auth_context_exception",
+                TokenStatus.Error);
         }
     }
 

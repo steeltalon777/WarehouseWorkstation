@@ -11,7 +11,7 @@ namespace WarehouseAIWorkstation.Infrastructure.Users;
 
 /// <summary>
 /// JSON-based persistent store for local users and their bindings.
-/// Stores non-secret metadata in local_users.json and delegates secret storage to ISecretStore.
+/// Stores non-secret metadata in settings.json and delegates secret storage to ISecretStore.
 /// </summary>
 public sealed class JsonLocalUserStore : ILocalUserStore
 {
@@ -51,10 +51,10 @@ public sealed class JsonLocalUserStore : ILocalUserStore
         var allResult = await GetAllAsync(ct);
         if (!allResult.IsSuccess)
         {
-            return Result<LocalUser?>.Failure(allResult.Error, allResult.ErrorCode);
+            return Result<LocalUser?>.Failure(allResult.Error ?? "Failed to load local users.", allResult.ErrorCode);
         }
 
-        var user = allResult.Value.FirstOrDefault(u => u.LocalUserId == userId);
+        var user = allResult.Value?.FirstOrDefault(u => u.LocalUserId == userId);
         return Result<LocalUser?>.Success(user);
     }
 
@@ -63,10 +63,10 @@ public sealed class JsonLocalUserStore : ILocalUserStore
         var allResult = await GetAllAsync(ct);
         if (!allResult.IsSuccess)
         {
-            return Result<LocalUser?>.Failure(allResult.Error, allResult.ErrorCode);
+            return Result<LocalUser?>.Failure(allResult.Error ?? "Failed to load local users.", allResult.ErrorCode);
         }
 
-        var user = allResult.Value.FirstOrDefault(
+        var user = allResult.Value?.FirstOrDefault(
             u => string.Equals(u.Username, username, StringComparison.OrdinalIgnoreCase));
         return Result<LocalUser?>.Success(user);
     }

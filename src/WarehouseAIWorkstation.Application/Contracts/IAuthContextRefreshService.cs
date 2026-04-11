@@ -51,6 +51,9 @@ public sealed class AuthContextRefreshResult
             TokenStatus = TokenStatus.Valid
         };
 
-    public static AuthContextRefreshResult Failure(string error, string errorCode = "auth_context_refresh_failed")
-        => new() { IsSuccess = false, Error = error, ErrorCode = errorCode };
+    public static AuthContextRefreshResult Failure(
+        string error,
+        string errorCode = "auth_context_refresh_failed",
+        TokenStatus tokenStatus = TokenStatus.Error)
+        => new() { IsSuccess = false, Error = error, ErrorCode = errorCode, TokenStatus = tokenStatus };
 }

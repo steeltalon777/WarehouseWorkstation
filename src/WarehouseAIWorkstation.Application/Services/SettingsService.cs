@@ -175,6 +175,8 @@ public sealed class SettingsService : ISettingsService
         merged.BootstrapCompletedAt = current.BootstrapCompletedAt;
         merged.BootstrapRootUserIdentity = current.BootstrapRootUserIdentity;
         merged.BootstrapProtocolVersion = current.BootstrapProtocolVersion;
+        merged.LocalUsers = current.LocalUsers.Select(user => user.Clone()).ToList();
+        merged.LocalUserBindings = current.LocalUserBindings.Select(binding => binding.Clone()).ToList();
         return merged;
     }
 

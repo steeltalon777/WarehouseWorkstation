@@ -1,9 +1,12 @@
-﻿using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging.Abstractions;
+using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Bootstrap;
 using WarehouseAIWorkstation.Domain.Settings;
+using WarehouseAIWorkstation.Infrastructure.Security;
 using WarehouseAIWorkstation.Infrastructure.Secrets;
 using WarehouseAIWorkstation.Infrastructure.Settings;
+using WarehouseAIWorkstation.Infrastructure.Users;
 using WarehouseAIWorkstation.Integrations.Sync.Clients;
 using WarehouseAIWorkstation.Integrations.Sync.Models;
 using WarehouseAIWorkstation.Shared.Results;
@@ -19,6 +22,7 @@ public sealed class BootstrapOrchestrationServiceTests
         var settingsStore = new InMemorySettingsStore();
         var secretStore = new InMemorySecretStore();
         var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
         var service = new BootstrapOrchestrationService(
             new StubSyncDiagnosticsClient(),
             new StubAuthContextClient(isRoot: true, username: "root-admin"),
@@ -27,6 +31,7 @@ public sealed class BootstrapOrchestrationServiceTests
             bootstrapStateStore,
             settingsStore,
             secretStore,
+            localUserStore,
             NullLogger<BootstrapOrchestrationService>.Instance);
 
         var result = await service.ExecuteBootstrapAsync("https://sync.example", "root-token", "device-token");
@@ -37,12 +42,20 @@ public sealed class BootstrapOrchestrationServiceTests
         Assert.Equal("root-admin", settingsStore.Current.BootstrapRootUserIdentity);
         Assert.Equal("root-token", secretStore.Values[AppSecretNames.RootUserToken]);
         Assert.Equal("device-token", secretStore.Values[AppSecretNames.DeviceToken]);
+        Assert.Single(settingsStore.Current.LocalUsers);
+        Assert.Single(settingsStore.Current.LocalUserBindings);
         Assert.Contains(result.StepResults, step => step.StepName == BootstrapStepNames.CompleteState && step.IsSuccess);
     }
 
     [Fact]
     public async Task ExecuteReBootstrapAsync_RestoresPreviousConfiguration_WhenFinalSaveFails()
     {
+        var existingUser = new WarehouseAIWorkstation.Domain.Users.LocalUser
+        {
+            Username = "old-root",
+            DisplayName = "Old Root"
+        };
+
         var settingsStore = new InMemorySettingsStore
         {
             Current = new AppSettings
@@ -50,7 +63,17 @@ public sealed class BootstrapOrchestrationServiceTests
                 SyncBaseUrl = "https://old-sync.example",
                 BootstrapState = BootstrapState.Completed,
                 BootstrapCompletedAt = new DateTimeOffset(2026, 4, 11, 8, 0, 0, TimeSpan.Zero),
-                BootstrapRootUserIdentity = "old-root"
+                BootstrapRootUserIdentity = "old-root",
+                LocalUsers = [existingUser.Clone()],
+                LocalUserBindings =
+                [
+                    new WarehouseAIWorkstation.Domain.Users.LocalUserBinding
+                    {
+                        LocalUserId = existingUser.LocalUserId,
+                        CachedRole = "root",
+                        CachedIsRoot = true
+                    }
+                ]
             },
             FailSaveOnCallNumber = 1
         };
@@ -59,16 +82,19 @@ public sealed class BootstrapOrchestrationServiceTests
         await secretStore.SetAsync(AppSecretNames.RootUserToken, "old-root-token");
         await secretStore.SetAsync(AppSecretNames.DeviceToken, "old-device-token");
         await secretStore.SetAsync(AppSecretNames.HumanUserToken, "human-token");
+        await secretStore.SetAsync($"local_user_sync_token_{existingUser.LocalUserId:N}", "old-local-root-token");
 
         var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
         var service = new BootstrapOrchestrationService(
             new StubSyncDiagnosticsClient(),
-            new StubAuthContextClient(isRoot: true, username: "new-root"),
+            new StubAuthContextClient(isRoot: true, username: "old-root"),
             new StubDeviceTokenValidator(isValid: true),
-            new StubBootstrapSyncClient(success: true, rootIdentity: "new-root"),
+            new StubBootstrapSyncClient(success: true, rootIdentity: "old-root"),
             bootstrapStateStore,
             settingsStore,
             secretStore,
+            localUserStore,
             NullLogger<BootstrapOrchestrationService>.Instance);
 
         var result = await service.ExecuteReBootstrapAsync("https://new-sync.example", "new-root-token", "new-device-token");
@@ -80,6 +106,9 @@ public sealed class BootstrapOrchestrationServiceTests
         Assert.Equal("old-root-token", secretStore.Values[AppSecretNames.RootUserToken]);
         Assert.Equal("old-device-token", secretStore.Values[AppSecretNames.DeviceToken]);
         Assert.Equal("human-token", secretStore.Values[AppSecretNames.HumanUserToken]);
+        Assert.Single(settingsStore.Current.LocalUsers);
+        Assert.Equal("old-root", settingsStore.Current.LocalUsers[0].Username);
+        Assert.Equal("old-local-root-token", secretStore.Values[$"local_user_sync_token_{existingUser.LocalUserId:N}"]);
     }
 
     [Fact]
@@ -88,6 +117,7 @@ public sealed class BootstrapOrchestrationServiceTests
         var settingsStore = new InMemorySettingsStore();
         var secretStore = new InMemorySecretStore();
         var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
         var service = new BootstrapOrchestrationService(
             new StubSyncDiagnosticsClient(),
             new StubAuthContextClient(isRoot: false, username: "observer-user"),
@@ -96,6 +126,7 @@ public sealed class BootstrapOrchestrationServiceTests
             bootstrapStateStore,
             settingsStore,
             secretStore,
+            localUserStore,
             NullLogger<BootstrapOrchestrationService>.Instance);
 
         var result = await service.ValidateBootstrapAsync("https://sync.example", "observer-token", "device-token");
@@ -111,6 +142,7 @@ public sealed class BootstrapOrchestrationServiceTests
         var settingsStore = new InMemorySettingsStore();
         var secretStore = new InMemorySecretStore();
         var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
         var service = new BootstrapOrchestrationService(
             new StubSyncDiagnosticsClient(),
             new StubAuthContextClient(isRoot: true, username: "root-admin"),
@@ -119,6 +151,7 @@ public sealed class BootstrapOrchestrationServiceTests
             bootstrapStateStore,
             settingsStore,
             secretStore,
+            localUserStore,
             NullLogger<BootstrapOrchestrationService>.Instance);
 
         var result = await service.ExecuteBootstrapAsync("https://sync.example", "root-token", "device-token");
@@ -136,6 +169,7 @@ public sealed class BootstrapOrchestrationServiceTests
         var settingsStore = new InMemorySettingsStore();
         var secretStore = new InMemorySecretStore();
         var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
         // Sync client returns success but without protocol version (payload)
         var service = new BootstrapOrchestrationService(
             new StubSyncDiagnosticsClient(),
@@ -145,6 +179,7 @@ public sealed class BootstrapOrchestrationServiceTests
             bootstrapStateStore,
             settingsStore,
             secretStore,
+            localUserStore,
             NullLogger<BootstrapOrchestrationService>.Instance);
 
         var result = await service.ExecuteBootstrapAsync("https://sync.example", "root-token", "device-token");
@@ -153,6 +188,50 @@ public sealed class BootstrapOrchestrationServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(BootstrapState.Completed, settingsStore.Current.BootstrapState);
         Assert.Equal(1, settingsStore.Current.BootstrapProtocolVersion);
+    }
+
+    [Fact]
+    public async Task ExecuteBootstrapAsync_AllowsFirstLogin_OnCleanInstall()
+    {
+        var settingsStore = new InMemorySettingsStore();
+        var secretStore = new InMemorySecretStore();
+        var bootstrapStateStore = new WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore(settingsStore, NullLogger<WarehouseAIWorkstation.Infrastructure.Bootstrap.JsonBootstrapStateStore>.Instance);
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
+        var bootstrapService = new BootstrapOrchestrationService(
+            new StubSyncDiagnosticsClient(),
+            new StubAuthContextClient(isRoot: true, username: "root-admin"),
+            new StubDeviceTokenValidator(isValid: true),
+            new StubBootstrapSyncClient(success: true, rootIdentity: "root-admin"),
+            bootstrapStateStore,
+            settingsStore,
+            secretStore,
+            localUserStore,
+            NullLogger<BootstrapOrchestrationService>.Instance);
+
+        var bootstrapResult = await bootstrapService.ExecuteBootstrapAsync("https://sync.example", "root-token", "device-token");
+
+        Assert.True(bootstrapResult.IsSuccess);
+
+        var usersResult = await localUserStore.GetAllAsync();
+        Assert.True(usersResult.IsSuccess);
+        var user = Assert.Single(usersResult.Value!);
+
+        var loginService = new LoginService(
+            localUserStore,
+            secretStore,
+            new PasswordHashService(),
+            new StubAuthContextRefreshService(),
+            new CurrentSessionService(),
+            new SettingsService(settingsStore, secretStore, NullLogger<SettingsService>.Instance),
+            NullLogger<LoginService>.Instance);
+
+        var loginResult = await loginService.LoginAsync(user.LocalUserId, password: null);
+
+        Assert.True(loginResult.IsSuccess);
+        Assert.NotNull(loginResult.Session);
+        Assert.Equal("root", loginResult.Session!.Role);
+        Assert.True(loginResult.Session.IsRoot);
+        Assert.Equal("root-admin", loginResult.Session.Username);
     }
 
     private sealed class InMemorySettingsStore : ISettingsStore
@@ -292,4 +371,18 @@ public sealed class BootstrapOrchestrationServiceTests
             }));
         }
     }
+
+    private sealed class StubAuthContextRefreshService : IAuthContextRefreshService
+    {
+        public Task<AuthContextRefreshResult> RefreshAsync(string baseUrl, string syncToken, CancellationToken ct = default)
+        {
+            return Task.FromResult(AuthContextRefreshResult.Success(
+                "root-admin",
+                "root",
+                isRoot: true,
+                defaultSite: null,
+                availableSites: Array.Empty<string>()));
+        }
+    }
 }
+
