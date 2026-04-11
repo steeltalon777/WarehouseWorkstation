@@ -10,13 +10,15 @@
 using System;
 using System.Reflection;
 
-[assembly: System.Reflection.AssemblyCompanyAttribute("VerifyEndpoints")]
+[assembly: System.Reflection.AssemblyCompanyAttribute("WarehouseAIWorkstation.Presentation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7561acacd85b04b0e408057d5495a0c4dc1578a")]
-[assembly: System.Reflection.AssemblyProductAttribute("VerifyEndpoints")]
-[assembly: System.Reflection.AssemblyTitleAttribute("VerifyEndpoints")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dd957ea7ded9d5d86c1750279351be3d758f680d")]
+[assembly: System.Reflection.AssemblyProductAttribute("WarehouseAIWorkstation.Presentation")]
+[assembly: System.Reflection.AssemblyTitleAttribute("WarehouseAIWorkstation.Presentation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
+[assembly: System.Runtime.Versioning.TargetPlatformAttribute("Windows7.0")]
+[assembly: System.Runtime.Versioning.SupportedOSPlatformAttribute("Windows7.0")]
 
 // Создано классом WriteCodeFragment MSBuild.
 

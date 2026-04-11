@@ -16,17 +16,32 @@ public sealed class BootstrapSyncClientSmokeTests
         var payload = """
             {
               "server_time": "2026-04-11T12:00:00Z",
-              "protocol_version": 1,
-              "root_user": "root-admin",
+              "protocol_version": "1.0",
+              "root_user": {
+                "id": "b1355640-76dd-4dfe-a810-d7436956cbdb",
+                "username": "root-admin",
+                "email": "root@local",
+                "full_name": "System Root",
+                "is_active": true,
+                "is_root": true,
+                "role": "root"
+              },
               "root_role": "root",
               "is_root": true,
-              "device_id": "device-001",
+              "device_id": 1,
               "device_registered": true,
               "message": "Bootstrap sync completed",
               "bootstrap_data": {
-                "sites": ["warehouse-1", "warehouse-2"],
-                "catalog_version": 12345,
-                "notes": "Initial bootstrap"
+                "available_sites": [
+                  {"site_id": 1, "code": "1", "name": "Site A", "is_active": true},
+                  {"site_id": 2, "code": "2", "name": "Site B", "is_active": true}
+                ],
+                "protocol_version": "1.0",
+                "settings": {
+                  "max_tool_calls_per_request": 8,
+                  "max_pages_to_read": 25,
+                  "default_context_window_tokens": 128000
+                }
               }
             }
             """;
@@ -40,7 +55,7 @@ public sealed class BootstrapSyncClientSmokeTests
         Assert.True(result.Value!.IsSuccess);
         Assert.Equal("root-admin", result.Value.RootUserIdentity);
         Assert.Equal(1, result.Value.ProtocolVersion);
-        Assert.Equal("device-001", result.Value.DeviceContext);
+        Assert.Equal("1", result.Value.DeviceContext);
         Assert.Equal(DateTimeOffset.Parse("2026-04-11T12:00:00Z"), result.Value.ServerTime);
         Assert.Contains("Bootstrap sync completed", result.Value.Message);
     }
@@ -51,11 +66,11 @@ public sealed class BootstrapSyncClientSmokeTests
         var payload = """
             {
               "server_time": "2026-04-11T12:00:00Z",
-              "protocol_version": 1,
-              "root_user": "observer",
+              "protocol_version": "1.0",
+              "root_user": {"id":"1","username":"observer","email":"","full_name":"","is_active":true,"is_root":false,"role":"observer"},
               "root_role": "observer",
               "is_root": false,
-              "device_id": "device-001",
+              "device_id": 1,
               "device_registered": true,
               "message": "Not a root user"
             }
@@ -75,11 +90,11 @@ public sealed class BootstrapSyncClientSmokeTests
         var payload = """
             {
               "server_time": "2026-04-11T12:00:00Z",
-              "protocol_version": 1,
-              "root_user": "root-admin",
+              "protocol_version": "1.0",
+              "root_user": {"id":"1","username":"root-admin","email":"","full_name":"","is_active":true,"is_root":true,"role":"root"},
               "root_role": "root",
               "is_root": true,
-              "device_id": null,
+              "device_id": 0,
               "device_registered": false,
               "message": "Device not registered"
             }

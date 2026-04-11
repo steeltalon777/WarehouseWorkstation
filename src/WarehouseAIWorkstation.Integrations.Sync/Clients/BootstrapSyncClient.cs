@@ -38,7 +38,8 @@ public sealed class BootstrapSyncClient : IBootstrapSyncClient
 
         try
         {
-            using var content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+            var body = "{\"site_id\":0,\"device_id\":0}";
+            using var content = new StringContent(body, Encoding.UTF8, "application/json");
             using var response = await httpClient.PostAsync(bootstrapUrl, content, ct);
             var rawBody = await response.Content.ReadAsStringAsync(ct);
 
@@ -90,10 +91,11 @@ public sealed class BootstrapSyncClient : IBootstrapSyncClient
             var rootIdentity = ResolveRootIdentity(payload.RootUser, payload.RootRole);
 
             _logger.LogInformation(
-                "Bootstrap sync finished successfully. RootIdentity={RootIdentity}, ServerTime={ServerTime}, ProtocolVersion={ProtocolVersion}",
+                "Bootstrap sync finished successfully. RootIdentity={RootIdentity}, ServerTime={ServerTime}, ProtocolVersion={ProtocolVersion}, DeviceId={DeviceId}",
                 rootIdentity,
                 payload.ServerTime,
-                payload.ProtocolVersion);
+                payload.ProtocolVersion,
+                payload.DeviceId);
 
             return Result<BootstrapSyncResult>.Success(new BootstrapSyncResult
             {
@@ -102,7 +104,7 @@ public sealed class BootstrapSyncClient : IBootstrapSyncClient
                 RootUserIdentity = rootIdentity,
                 ServerTime = payload.ServerTime,
                 ProtocolVersion = payload.ProtocolVersion,
-                DeviceContext = payload.DeviceId,
+                DeviceContext = payload.DeviceId.ToString(),
                 RawBody = rawBody
             });
         }
@@ -122,13 +124,18 @@ public sealed class BootstrapSyncClient : IBootstrapSyncClient
         }
     }
 
-    private static string? ResolveRootIdentity(string? username, string? role)
+    private static string? ResolveRootIdentity(BootstrapRootUser? rootUser, string? rootRole)
     {
-        if (!string.IsNullOrWhiteSpace(username))
+        if (!string.IsNullOrWhiteSpace(rootUser?.Username))
         {
-            return username;
+            return rootUser.Username;
         }
 
-        return string.IsNullOrWhiteSpace(role) ? null : role;
+        if (!string.IsNullOrWhiteSpace(rootUser?.FullName))
+        {
+            return rootUser.FullName;
+        }
+
+        return string.IsNullOrWhiteSpace(rootRole) ? null : rootRole;
     }
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WarehouseAIWorkstation.Integrations.AI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7561acacd85b04b0e408057d5495a0c4dc1578a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dd957ea7ded9d5d86c1750279351be3d758f680d")]
 [assembly: System.Reflection.AssemblyProductAttribute("WarehouseAIWorkstation.Integrations.AI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WarehouseAIWorkstation.Integrations.AI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

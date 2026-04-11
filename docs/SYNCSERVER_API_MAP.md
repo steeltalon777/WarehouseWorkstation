@@ -295,32 +295,69 @@ This section is about the desktop client in this repository, not about the backe
 - `/push`
 - `/pull`
 
-### Live smoke test results (2026-04-11)
+### Live smoke test results (2026-04-11, final)
 
-Tested against `http://127.0.0.1:8000` with root token and Django device token.
+Tested against `http://127.0.0.1:8000` with root token and live server.
 
 | Endpoint | Status | Notes |
 |---|---|---|
 | `GET /health` | ✅ 200 | `{"status":"ok"}` |
 | `GET /ready` | ✅ 200 | `{"status":"ready","db":1}` |
 | `GET /auth/context` | ✅ 200 | root, is_root=true, default_site=Могоча (id=3) |
-| `GET /auth/sites` | ✅ 200 | 3 sites: Могоча, Акша, ... |
+| `GET /auth/sites` | ✅ 200 | 3 sites: Угдан, Акша, Могоча |
 | `GET /catalog/read/items` | ✅ 200 | Returns items with category_name, unit_symbol |
 | `GET /catalog/read/categories` | ✅ 200 | Returns nested categories with parent_chain |
 | `GET /catalog/units` | ✅ 200 | Returns units (шт, м, уп, ...) |
 | `GET /catalog/sites` | ✅ 200 | Returns sites with permissions |
-| `POST /ping` | ⚠️ 403 | Device token not registered for ping (server-side) |
-| `POST /bootstrap/sync` | ❌ 404 | Endpoint not implemented on server yet |
+| `POST /bootstrap/sync` | ✅ 200 | Works with `{"site_id":0,"device_id":0}` + root token + device token |
+| `POST /ping` | ✅ 200 | Works with real device_id; 403 with zeros (expected) |
 
-### Server-side issues to fix
+### Bootstrap sync contract (verified)
 
-1. **`POST /api/v1/bootstrap/sync`** — returns 404. Client expects this endpoint for real bootstrap sync contract. Should return: `{server_time, protocol_version, is_root, root_user, root_role, device_id, device_registered, message, bootstrap_data}`.
-2. **`POST /api/v1/ping`** — returns 403 for Django device token. Device `DJANGO_WEB` (id=1) needs to be registered/allowed for ping endpoint.
-3. **`POST /api/v1/ping` payload** — server requires `site_id: int` and `device_id: int` (not null). Client fixed to send `0` for both.
+**Request:** `POST /api/v1/bootstrap/sync`
+- Headers: `X-User-Token: <root_token>`, `X-Device-Token: <device_token>`
+- Body: `{"site_id":0,"device_id":0}` (server determines device from token)
+
+**Response (200):**
+```json
+{
+  "server_time": "2026-04-11T13:30:33.707243+00:00",
+  "protocol_version": "1.0",
+  "is_root": true,
+  "root_user": {
+    "id": "b1355640-...",
+    "username": "root",
+    "email": "root@local",
+    "full_name": "System Root",
+    "is_active": true,
+    "is_root": true,
+    "role": "root"
+  },
+  "root_role": "root",
+  "device_id": 1,
+  "device_registered": true,
+  "message": "bootstrap complete",
+  "bootstrap_data": {
+    "available_sites": [
+      {"site_id": 1, "code": "1", "name": "Угдан", "is_active": true},
+      {"site_id": 2, "code": "2", "name": "Акша", "is_active": true},
+      {"site_id": 3, "code": "3", "name": "Могоча", "is_active": true}
+    ],
+    "protocol_version": "1.0",
+    "settings": {
+      "max_tool_calls_per_request": 8,
+      "max_pages_to_read": 25,
+      "default_context_window_tokens": 128000
+    }
+  }
+}
+```
 
 ### Client-side fixes applied
 
 1. **`DeviceTokenValidator`** — changed `site_id`/`device_id` from `null` (string) to `0` (int) to match server schema.
+2. **`BootstrapSyncClient`** — sends `{"site_id":0,"device_id":0}` with both tokens; parses nested `root_user` object and string `protocol_version`.
+3. **`BootstrapSyncResponse`** — updated to match real server format: `root_user` as object, `protocol_version` as string `"1.0"`, `device_id` as int, full `bootstrap_data` with `available_sites` and `settings`.
 
 ## Integration Notes
 
