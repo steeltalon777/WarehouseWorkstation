@@ -19,6 +19,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     private readonly ISettingsService _settingsService;
     private readonly IBootstrapWizardLauncher _bootstrapWizardLauncher;
     private readonly IRootEligibilityResolver _rootEligibilityResolver;
+    private readonly IServiceProvider _serviceProvider;
     private readonly IValidator<AppSettings> _validator;
     private readonly StatusBarViewModel _statusBarViewModel;
     private readonly NotificationCenterViewModel _notificationCenterViewModel;
@@ -29,6 +30,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         ISettingsService settingsService,
         IBootstrapWizardLauncher bootstrapWizardLauncher,
         IRootEligibilityResolver rootEligibilityResolver,
+        IServiceProvider serviceProvider,
         IValidator<AppSettings> validator,
         StatusBarViewModel statusBarViewModel,
         ILogger<SettingsPageViewModel> logger,
@@ -38,6 +40,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         _settingsService = settingsService;
         _bootstrapWizardLauncher = bootstrapWizardLauncher;
         _rootEligibilityResolver = rootEligibilityResolver;
+        _serviceProvider = serviceProvider;
         _validator = validator;
         _statusBarViewModel = statusBarViewModel;
         _logger = logger;
@@ -112,6 +115,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             }
 
             RunRootSetupCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(IsRootSetupAvailable));
         }
     }
 
@@ -121,6 +125,8 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         get => _rootEligibilitySummary;
         private set => SetProperty(ref _rootEligibilitySummary, value);
     }
+
+    public bool IsRootSetupAvailable => RootEligibilityState == RootEligibilityState.Allowed;
 
     private string _bootstrapStateSummary = string.Empty;
     public string BootstrapStateSummary
@@ -320,6 +326,28 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     }
 
     private bool CanRunRootSetup() => RootEligibilityState == RootEligibilityState.Allowed;
+
+    [RelayCommand]
+    private void OpenLocalUserManagement()
+    {
+        var vm = _serviceProvider.GetService(typeof(LocalUserManagementViewModel)) as LocalUserManagementViewModel;
+        if (vm is null) return;
+
+        var window = new System.Windows.Window
+        {
+            Title = "Управление локальными пользователями",
+            Width = 650,
+            Height = 600,
+            WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
+            Content = new Views.Settings.LocalUserManagementView { DataContext = vm }
+        };
+
+        var owner = System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive && w != window);
+        if (owner is not null) window.Owner = owner;
+
+        _ = vm.InitializeAsync();
+        window.ShowDialog();
+    }
 
     private bool CanLoadAiModels() => !IsModelCatalogLoading;
 

@@ -1,4 +1,4 @@
-﻿D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+﻿
 
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Bootstrap\BootstrapWizardView.xaml;;
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Chat\ChatWorkspacePage.xaml;;
@@ -7,5 +7,6 @@ FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Di
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Evidence\EvidencePage.xaml;;
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Login\LoginView.xaml;;
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Recommendations\RecommendationsPage.xaml;;
+FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Settings\LocalUserManagementView.xaml;;
 FD:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\Views\Settings\SettingsPage.xaml;;
 

@@ -12,7 +12,7 @@ public static class WindowFactory
         var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(WindowFactory));
         logger.LogDebug("Resolving ShellViewModel and constructing ShellWindow");
 
-        var shellWindow = new ShellWindow
+        var shellWindow = new ShellWindow(serviceProvider, serviceProvider.GetRequiredService<ILogger<ShellWindow>>())
         {
             DataContext = serviceProvider.GetRequiredService<ShellViewModel>()
         };

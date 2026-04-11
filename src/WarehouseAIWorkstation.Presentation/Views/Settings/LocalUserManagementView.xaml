@@ -1,0 +1,100 @@
+﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Settings.LocalUserManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12">
+            <TextBlock Text="Управление локальными пользователями" FontSize="18" FontWeight="Bold" Margin="0,0,0,16" />
+
+            <!-- User list -->
+            <GroupBox Header="Локальные пользователи" Margin="0,0,0,16">
+                <StackPanel>
+                    <ListBox ItemsSource="{Binding Users}" MinHeight="120" MaxHeight="200">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="Активен/Неактивен"
+                                                Command="{Binding DataContext.ToggleUserActiveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Margin="4,0" Padding="4,2" FontSize="10" />
+                                        <Button Content="Удалить"
+                                                Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Margin="4,0" Padding="4,2" FontSize="10"
+                                                Background="Tomato" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold">
+                                            <Run Text="{Binding DisplayName}" />
+                                            <Run Text=" (" Foreground="Gray" />
+                                            <Run Text="{Binding Username}" Foreground="Gray" />
+                                            <Run Text=")" Foreground="Gray" />
+                                        </TextBlock>
+                                        <TextBlock FontSize="10" Foreground="Gray">
+                                            <Run Text="{Binding IsActive, StringFormat={}Активен: {0}}" />
+                                            <Run Text=" | " />
+                                            <Run Text="{Binding HasPassword, StringFormat={}Пароль: {0}}" />
+                                            <Run Text=" | " />
+                                            <Run Text="{Binding LastLoginAt, StringFormat={}Вход: {0:dd.MM.yyyy HH:mm}}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="Нет пользователей" Foreground="Gray" FontStyle="Italic"
+                               Visibility="{Binding Users.Count, Converter={StaticResource ZeroToVisibilityConverter}}"
+                               Margin="4" />
+                </StackPanel>
+            </GroupBox>
+
+            <!-- Add user form -->
+            <GroupBox Header="Добавить пользователя" Margin="0,0,0,16">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Username *" Margin="4" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="4" Text="{Binding NewUsername, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Display name" Margin="4" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="4" Text="{Binding NewDisplayName, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Sync Token *" Margin="4" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="4" Text="{Binding NewSyncToken, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <CheckBox Grid.Row="3" Grid.Column="1" Content="Задать локальный пароль"
+                              IsChecked="{Binding SetLocalPassword}" Margin="4" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Пароль" Margin="4" VerticalAlignment="Center"
+                               Visibility="{Binding SetLocalPassword, Converter={StaticResource BoolToVis}}" />
+                    <PasswordBox Grid.Row="4" Grid.Column="1" Margin="4"
+                                 resources:PasswordBoxAssistant.BindPassword="True"
+                                 resources:PasswordBoxAssistant.BoundPassword="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding SetLocalPassword, Converter={StaticResource BoolToVis}}" />
+
+                    <Button Grid.Row="5" Grid.Column="1" Content="Создать"
+                            Command="{Binding AddUserCommand}"
+                            HorizontalAlignment="Left" MinWidth="120" Margin="4" />
+                </Grid>
+            </GroupBox>
+
+            <!-- Messages -->
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="Green" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Visibility="{Binding SuccessMessage, Converter={StaticResource EmptyToVisibilityConverter}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Tomato" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource EmptyToVisibilityConverter}}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

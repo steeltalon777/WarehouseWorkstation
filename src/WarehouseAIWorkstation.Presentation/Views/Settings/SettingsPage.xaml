@@ -1,7 +1,11 @@
 ﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Settings.SettingsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WarehouseAIWorkstation.Presentation.Converters"
              xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources">
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <Border Margin="8" Padding="12" Background="{StaticResource BrushBgPanelAlt}" CornerRadius="8">
@@ -172,13 +176,16 @@
                 </WrapPanel>
             </GroupBox>
 
-            <GroupBox Header="{x:Static resources:UiStrings.Settings_Section_RootSetup}" Margin="8,0,8,8">
+            <GroupBox Header="{x:Static resources:UiStrings.Settings_Section_RootSetup}"
+                      Margin="8,0,8,8"
+                      Visibility="{Binding IsRootSetupAvailable, Converter={StaticResource BoolToVis}}">
                 <Grid Margin="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="260" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -207,9 +214,18 @@
                             Content="{x:Static resources:UiStrings.Settings_RunRootSetup}"
                             Command="{Binding RunRootSetupCommand}"
                             HorizontalAlignment="Left"
-                            MinWidth="240" />
+                            MinWidth="240"
+                            Margin="0,0,0,8" />
 
-                    <TextBlock Grid.Row="6" Grid.Column="1" Text="Кнопка доступна только при подтверждённом root-доступе." Margin="4,4,4,0" Foreground="{StaticResource BrushFgMuted}" TextWrapping="Wrap" />
+                    <Button Grid.Row="6"
+                            Grid.Column="1"
+                            Content="Управление пользователями"
+                            Command="{Binding OpenLocalUserManagementCommand}"
+                            HorizontalAlignment="Left"
+                            MinWidth="240"
+                            Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="7" Grid.Column="1" Text="Кнопка доступна только при подтверждённом root-доступе." Margin="4,4,4,0" Foreground="{StaticResource BrushFgMuted}" TextWrapping="Wrap" />
                 </Grid>
             </GroupBox>
         </StackPanel>

@@ -175,15 +175,15 @@ public sealed partial class ShellViewModel : ObservableObject
         _navigationService.Navigate(item.PageKey);
     }
 
+    public event Action? LogoutRequested;
+
     [RelayCommand]
     private async Task LogoutAsync()
     {
         var result = await _logoutService.LogoutAsync();
         if (result.IsSuccess)
         {
-            // Return to login — for now we just close the shell
-            // The app bootstrap layer will handle showing login again
-            System.Windows.Application.Current.Shutdown(0);
+            LogoutRequested?.Invoke();
         }
     }
 
