@@ -75,3 +75,5 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\bin\Debug\net8.0-w
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\WarehouseAIWorkstation.App.sourcelink.json
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\BootstrapWizardWindow.baml
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\BootstrapWizardWindow.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\LoginWindow.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\LoginWindow.g.cs

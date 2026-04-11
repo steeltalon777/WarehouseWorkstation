@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# 
+#
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{CDAAAD02-AF38-4FF5-BD1F-74EEF524B8F9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarehouseAIWorkstation.App", "src\WarehouseAIWorkstation.App\WarehouseAIWorkstation.App.csproj", "{2B971149-9567-4DC5-AEE4-760A45E85613}"
@@ -20,6 +20,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarehouseAIWorkstation.Shared", "src\WarehouseAIWorkstation.Shared\WarehouseAIWorkstation.Shared.csproj", "{0CC0ACF5-A714-4AF6-9CFB-8122831AB06B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{19D07E25-4181-439E-9265-8A3A9CD766F1}"
+	ProjectSection(SolutionItems) = preProject
+		tests\LiveSmokeTest.cs = tests\LiveSmokeTest.cs
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarehouseAIWorkstation.UnitTests", "tests\WarehouseAIWorkstation.UnitTests\WarehouseAIWorkstation.UnitTests.csproj", "{304FA616-5C33-4D99-A972-9EA216DA75F1}"
 EndProject

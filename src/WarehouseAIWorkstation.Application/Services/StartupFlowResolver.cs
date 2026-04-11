@@ -31,7 +31,7 @@ public sealed class StartupFlowResolver : IStartupFlowResolver
         }
 
         var target = stateResult.Value.IsCompleted
-            ? StartupFlowTarget.Shell
+            ? StartupFlowTarget.Login
             : StartupFlowTarget.BootstrapWizard;
 
         _logger.LogInformation("Startup flow resolved. Target={Target}, BootstrapState={BootstrapState}", target, stateResult.Value.State);

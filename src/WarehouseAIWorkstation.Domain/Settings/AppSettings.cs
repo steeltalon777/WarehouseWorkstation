@@ -1,4 +1,5 @@
 using WarehouseAIWorkstation.Domain.Bootstrap;
+using WarehouseAIWorkstation.Domain.Users;
 
 namespace WarehouseAIWorkstation.Domain.Settings;
 
@@ -54,6 +55,16 @@ public sealed class AppSettings
 
     public int BootstrapProtocolVersion { get; set; } = 1;
 
+    /// <summary>
+    /// Local user profiles stored on this workstation.
+    /// </summary>
+    public List<LocalUser> LocalUsers { get; set; } = new();
+
+    /// <summary>
+    /// Local user bindings (sync token metadata) — encrypted tokens stored in secret store.
+    /// </summary>
+    public List<LocalUserBinding> LocalUserBindings { get; set; } = new();
+
     public static AppSettings CreateDefault() => new();
 
     public AppSettings Clone()
@@ -84,7 +95,9 @@ public sealed class AppSettings
             BootstrapState = BootstrapState,
             BootstrapCompletedAt = BootstrapCompletedAt,
             BootstrapRootUserIdentity = BootstrapRootUserIdentity,
-            BootstrapProtocolVersion = BootstrapProtocolVersion
+            BootstrapProtocolVersion = BootstrapProtocolVersion,
+            LocalUsers = LocalUsers.Select(u => u.Clone()).ToList(),
+            LocalUserBindings = LocalUserBindings.Select(b => b.Clone()).ToList()
         };
     }
 }

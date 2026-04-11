@@ -5,11 +5,14 @@ using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Bootstrap;
 using WarehouseAIWorkstation.Domain.Settings;
+using WarehouseAIWorkstation.Domain.Users;
 using WarehouseAIWorkstation.Infrastructure.Bootstrap;
 using WarehouseAIWorkstation.Infrastructure.Secrets;
 using WarehouseAIWorkstation.Infrastructure.Settings;
 using WarehouseAIWorkstation.Integrations.AI.Clients;
 using WarehouseAIWorkstation.Integrations.Sync.Clients;
+using WarehouseAIWorkstation.Infrastructure.Security;
+using WarehouseAIWorkstation.Infrastructure.Users;
 using WarehouseAIWorkstation.Presentation.ViewModels.Attachments;
 using WarehouseAIWorkstation.Presentation.ViewModels.Bootstrap;
 using WarehouseAIWorkstation.Presentation.ViewModels.Chat;
@@ -17,6 +20,7 @@ using WarehouseAIWorkstation.Presentation.ViewModels.Directory;
 using WarehouseAIWorkstation.Presentation.ViewModels.Dashboard;
 using WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;
 using WarehouseAIWorkstation.Presentation.ViewModels.Evidence;
+using WarehouseAIWorkstation.Presentation.ViewModels.Login;
 using WarehouseAIWorkstation.Presentation.ViewModels.Recommendations;
 using WarehouseAIWorkstation.Presentation.ViewModels.Settings;
 using WarehouseAIWorkstation.Presentation.ViewModels.Shell;
@@ -73,6 +77,23 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBootstrapOrchestrationService, BootstrapOrchestrationService>();
         services.AddSingleton<IStartupFlowResolver, StartupFlowResolver>();
         services.AddSingleton<IBootstrapWizardLauncher, BootstrapWizardLauncher>();
+
+        // Stage 3: Local Users + Login + Role-Aware Shell
+        services.AddSingleton<ILocalUserStore, JsonLocalUserStore>();
+        services.AddSingleton<Domain.Users.IPasswordHashService, PasswordHashService>();
+        services.AddSingleton<ICurrentSessionService, CurrentSessionService>();
+        services.AddSingleton<IAiVisibilityResolver, AiVisibilityResolver>();
+        services.AddSingleton<IRoleAwareNavigationResolver, RoleAwareNavigationResolver>();
+        services.AddSingleton<ILogoutService, LogoutService>();
+        services.AddSingleton<ILoginLauncher, BootstrapLoginLauncher>();
+        services.AddHttpClient<IAuthContextRefreshService, AuthContextRefreshService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
+        services.AddSingleton<ILoginService, LoginService>();
+        services.AddSingleton<ILocalUserService, LocalUserService>();
+        services.AddTransient<LoginViewModel>();
+        services.AddTransient<LocalUserManagementViewModel>();
 
         services.AddHttpClient<ISyncDiagnosticsClient, SyncDiagnosticsClient>(client =>
         {

@@ -273,6 +273,7 @@ This section is about the desktop client in this repository, not about the backe
 - `GET /api/v1/health`
 - `GET /api/v1/ready`
 - `GET /api/v1/auth/context`
+- `GET /api/v1/auth/sites`
 - `GET /api/v1/catalog/read/items`
 - `GET /api/v1/catalog/read/categories`
 - `GET /api/v1/catalog/read/categories/{category_id}/items`
@@ -281,6 +282,7 @@ This section is about the desktop client in this repository, not about the backe
 - `GET /api/v1/catalog/units`
 - `GET /api/v1/catalog/sites`
 - `POST /api/v1/ping` for device-token validation
+- `POST /api/v1/bootstrap/sync` (client ready, server endpoint pending)
 
 ### Documented target scope, but not yet implemented as workstation typed clients
 
@@ -292,6 +294,33 @@ This section is about the desktop client in this repository, not about the backe
 - `/recipients/*`
 - `/push`
 - `/pull`
+
+### Live smoke test results (2026-04-11)
+
+Tested against `http://127.0.0.1:8000` with root token and Django device token.
+
+| Endpoint | Status | Notes |
+|---|---|---|
+| `GET /health` | ✅ 200 | `{"status":"ok"}` |
+| `GET /ready` | ✅ 200 | `{"status":"ready","db":1}` |
+| `GET /auth/context` | ✅ 200 | root, is_root=true, default_site=Могоча (id=3) |
+| `GET /auth/sites` | ✅ 200 | 3 sites: Могоча, Акша, ... |
+| `GET /catalog/read/items` | ✅ 200 | Returns items with category_name, unit_symbol |
+| `GET /catalog/read/categories` | ✅ 200 | Returns nested categories with parent_chain |
+| `GET /catalog/units` | ✅ 200 | Returns units (шт, м, уп, ...) |
+| `GET /catalog/sites` | ✅ 200 | Returns sites with permissions |
+| `POST /ping` | ⚠️ 403 | Device token not registered for ping (server-side) |
+| `POST /bootstrap/sync` | ❌ 404 | Endpoint not implemented on server yet |
+
+### Server-side issues to fix
+
+1. **`POST /api/v1/bootstrap/sync`** — returns 404. Client expects this endpoint for real bootstrap sync contract. Should return: `{server_time, protocol_version, is_root, root_user, root_role, device_id, device_registered, message, bootstrap_data}`.
+2. **`POST /api/v1/ping`** — returns 403 for Django device token. Device `DJANGO_WEB` (id=1) needs to be registered/allowed for ping endpoint.
+3. **`POST /api/v1/ping` payload** — server requires `site_id: int` and `device_id: int` (not null). Client fixed to send `0` for both.
+
+### Client-side fixes applied
+
+1. **`DeviceTokenValidator`** — changed `site_id`/`device_id` from `null` (string) to `0` (int) to match server schema.
 
 ## Integration Notes
 

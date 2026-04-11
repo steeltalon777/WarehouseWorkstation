@@ -36,6 +36,7 @@ public partial class App : System.Windows.Application
             await _host.StartAsync();
 
             var startupTarget = await _host.Services.GetRequiredService<IStartupFlowResolver>().ResolveAsync();
+
             if (startupTarget == StartupFlowTarget.BootstrapWizard)
             {
                 _logger.LogInformation("Bootstrap is not completed. Launching bootstrap wizard before shell creation");
@@ -43,6 +44,21 @@ public partial class App : System.Windows.Application
                 if (!bootstrapCompleted)
                 {
                     _logger.LogInformation("Bootstrap wizard closed without completion. Application will exit");
+                    Shutdown(0);
+                    return;
+                }
+
+                // After successful bootstrap, go to login
+                _logger.LogInformation("Bootstrap completed. Proceeding to login flow.");
+            }
+
+            if (startupTarget == StartupFlowTarget.BootstrapWizard || startupTarget == StartupFlowTarget.Login)
+            {
+                _logger.LogInformation("Launching login flow");
+                var loginSuccess = await _host.Services.GetRequiredService<ILoginLauncher>().LaunchAsync();
+                if (!loginSuccess)
+                {
+                    _logger.LogInformation("Login cancelled or failed. Application will exit");
                     Shutdown(0);
                     return;
                 }

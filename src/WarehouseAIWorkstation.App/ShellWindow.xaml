@@ -21,7 +21,6 @@
         xmlns:toolView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:diagView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:setView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Settings;assembly=WarehouseAIWorkstation.Presentation"
-        xmlns:todoView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Todo;assembly=WarehouseAIWorkstation.Presentation"
         Title="Warehouse AI Workstation"
         Height="920"
         Width="1540"
@@ -62,11 +61,38 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}" Padding="12">
+        <!-- Identity Block: user/role/context/sync/AI -->
+        <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}" Padding="12,8">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold"
+                           Text="{Binding CurrentDisplayName, StringFormat={}Пользователь: {0}}"
+                           Margin="0,0,16,0" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding CurrentRole, StringFormat={}Роль: {0}}"
+                           Margin="0,0,16,0" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding CurrentSiteContext, StringFormat={}Сайт: {0}}"
+                           Margin="0,0,16,0" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding CurrentTokenStatus}"
+                           Margin="0,0,16,0" />
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding CurrentAiStatus}"
+                           Margin="0,0,16,0" />
+                <Button DockPanel.Dock="Right"
+                        Content="Выход"
+                        Command="{Binding LogoutCommand}"
+                        MinWidth="80" />
+            </DockPanel>
+        </Border>
+
+        <!-- Status Bar Row: Sync URL, Sync Status, AI Status, Model, etc. -->
+        <Border Grid.Row="1" Background="{StaticResource BrushBgPanelAlt}" Padding="12,6">
             <DockPanel LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.SyncServerUrl, StringFormat=Sync URL: {0}}" Margin="0,0,20,0" />
                 <TextBlock DockPanel.Dock="Left" Text="{Binding StatusBar.SyncStatus}" Margin="0,0,20,0" />
@@ -81,17 +107,19 @@
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1">
+        <!-- Main Content Area -->
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="320" />
             </Grid.ColumnDefinitions>
 
+            <!-- Left Panel: Navigation + Batch State + STOP -->
             <Border Grid.Column="0" Background="{StaticResource BrushBgPanel}" Padding="8">
-                <StackPanel>
-                    <TextBlock Text="{x:Static resources:UiStrings.Shell_Navigation}" FontWeight="Bold" Margin="8" />
-                    <ListBox ItemsSource="{Binding NavigationItems}" Background="Transparent" BorderThickness="0">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" Text="{x:Static resources:UiStrings.Shell_Navigation}" FontWeight="Bold" Margin="8" />
+                    <ListBox DockPanel.Dock="Top" ItemsSource="{Binding NavigationItems}" Background="Transparent" BorderThickness="0">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Margin="3" Padding="2" Background="{StaticResource BrushBgPanelAlt}">
@@ -105,13 +133,33 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                </StackPanel>
+
+                    <!-- Batch State Slot -->
+                    <Border DockPanel.Dock="Bottom" Margin="4" Padding="8" Background="{StaticResource BrushBgPanelAlt}" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock Text="Batch" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding BatchStateSummary}" TextWrapping="Wrap" Foreground="Gray" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- STOP Button Slot -->
+                    <Button DockPanel.Dock="Bottom"
+                            Content="STOP"
+                            Command="{Binding StopOperationCommand}"
+                            IsEnabled="{Binding CanStop}"
+                            Margin="4"
+                            Padding="8"
+                            Background="Tomato"
+                            FontWeight="Bold" />
+                </DockPanel>
             </Border>
 
+            <!-- Center: Page Content -->
             <Border Grid.Column="1" Padding="10" Background="{StaticResource BrushBgMain}">
                 <ContentControl Content="{Binding CurrentPageViewModel}" />
             </Border>
 
+            <!-- Right Panel: Notification Center -->
             <Border Grid.Column="2" Background="{StaticResource BrushBgPanel}" Padding="8">
                 <StackPanel>
                     <TextBlock Text="{x:Static resources:UiStrings.Shell_GlobalNotifications}" FontWeight="Bold" Margin="8" />
@@ -128,7 +176,8 @@
             </Border>
         </Grid>
 
-        <StatusBar Grid.Row="2" Background="{StaticResource BrushBgPanel}">
+        <!-- Bottom Status Bar -->
+        <StatusBar Grid.Row="3" Background="{StaticResource BrushBgPanel}">
             <StatusBarItem Content="{Binding StatusBar.SyncStatus}" />
             <StatusBarItem Content="{Binding StatusBar.AiStatus}" />
             <StatusBarItem Content="{Binding StatusBar.ModelName}" />

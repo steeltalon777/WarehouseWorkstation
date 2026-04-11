@@ -319,6 +319,17 @@ public static class UiStrings
     public const string Bootstrap_ReBootstrapConfirmTitle = "Подтверждение Root Setup";
     public const string Bootstrap_ReBootstrapConfirmMessage = "Будет запущен повторный Bootstrap клиента. Активная конфигурация останется прежней, пока новый Root Setup не завершится успешно.";
 
+    // ==================== LOGIN ====================
+
+    public const string Login_Title = "Вход в систему";
+    public const string Login_SelectUser = "Выберите пользователя";
+    public const string Login_Password = "Пароль";
+    public const string Login_Login = "Войти";
+    public const string Login_Cancel = "Отмена";
+    public const string Login_NoUsers = "Нет доступных пользователей. Обратитесь к администратору.";
+    public const string Login_LastLoginFmt = "Последний вход: {0}";
+    public const string Login_NeverLoggedIn = "Никогда не входил";
+
     // ==================== STATUS BAR ====================
 
     public const string StatusBar_Unknown = "неизвестно";

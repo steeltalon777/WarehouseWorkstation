@@ -51,3 +51,5 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Directory\DirectoryWorkspacePage.g.cs
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Bootstrap\BootstrapWizardView.g.cs
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Bootstrap\BootstrapWizardView.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Login\LoginView.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Login\LoginView.baml

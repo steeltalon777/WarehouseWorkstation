@@ -40,8 +40,8 @@ public sealed class DeviceTokenValidator : IDeviceTokenValidator
         var uri = BuildUri(baseUrl, "/api/v1/ping");
         var payload = new
         {
-            site_id = (string?)null,
-            device_id = (string?)null,
+            site_id = 0,
+            device_id = 0,
             last_server_seq = 0,
             outbox_count = 0,
             client_time = DateTimeOffset.UtcNow.ToString("O")

@@ -10,7 +10,7 @@ namespace WarehouseAIWorkstation.UnitTests;
 public sealed class StartupFlowResolverTests
 {
     [Fact]
-    public async Task ResolveAsync_ReturnsShell_WhenBootstrapCompleted()
+    public async Task ResolveAsync_ReturnsLogin_WhenBootstrapCompleted()
     {
         var resolver = new StartupFlowResolver(
             new StubBootstrapStateStore(Result<BootstrapConfig>.Success(new BootstrapConfig
@@ -22,7 +22,7 @@ public sealed class StartupFlowResolverTests
 
         var result = await resolver.ResolveAsync();
 
-        Assert.Equal(StartupFlowTarget.Shell, result);
+        Assert.Equal(StartupFlowTarget.Login, result);
     }
 
     [Fact]
