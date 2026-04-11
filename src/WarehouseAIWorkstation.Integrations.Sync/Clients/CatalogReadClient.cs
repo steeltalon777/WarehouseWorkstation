@@ -170,12 +170,28 @@ public sealed class CatalogReadClient : ICatalogReadClient
     {
         using var document = JsonDocument.Parse(body);
         return EnumeratePayload(document.RootElement)
-            .Select(item => new CategoryResponse
+            .Select(item =>
             {
-                Id = GetString(item, "id", "category_id"),
-                Name = GetString(item, "name", "title"),
-                ParentName = GetOptionalString(item, "parent_name", "parentName"),
-                IsActive = GetBoolean(item, "is_active", "isActive", "active", defaultValue: true)
+                var id = GetString(item, "id", "category_id");
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    id = TryGetNestedString(item, "category", "id", "category_id") ?? string.Empty;
+                }
+
+                var name = GetString(item, "name", "title", "category_name");
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    name = TryGetNestedString(item, "category", "name", "title") ?? string.Empty;
+                }
+
+                return new CategoryResponse
+                {
+                    Id = id,
+                    Name = name,
+                    ParentName = GetOptionalString(item, "parent_name", "parentName", "parent_category_name")
+                        ?? TryGetNestedString(item, "parent", "name", "title"),
+                    IsActive = GetBoolean(item, "is_active", "isActive", "active", defaultValue: true)
+                };
             })
             .ToArray();
     }
@@ -214,7 +230,7 @@ public sealed class CatalogReadClient : ICatalogReadClient
             return root.EnumerateArray().ToArray();
         }
 
-        foreach (var propertyName in new[] { "items", "data", "results", "categories", "units", "sites" })
+        foreach (var propertyName in new[] { "items", "data", "results", "categories", "units", "sites", "parent_chain_summary" })
         {
             if (root.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.Array)
             {
@@ -281,6 +297,34 @@ public sealed class CatalogReadClient : ICatalogReadClient
                 {
                     return value.ToString();
                 }
+            }
+        }
+
+        return null;
+    }
+
+    private static string? TryGetNestedString(JsonElement item, string propertyName, params string[] nestedPropertyNames)
+    {
+        if (!item.TryGetProperty(propertyName, out var nestedObject) || nestedObject.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var nestedPropertyName in nestedPropertyNames)
+        {
+            if (!nestedObject.TryGetProperty(nestedPropertyName, out var nestedValue))
+            {
+                continue;
+            }
+
+            if (nestedValue.ValueKind == JsonValueKind.String)
+            {
+                return nestedValue.GetString();
+            }
+
+            if (nestedValue.ValueKind == JsonValueKind.Number)
+            {
+                return nestedValue.ToString();
             }
         }
 

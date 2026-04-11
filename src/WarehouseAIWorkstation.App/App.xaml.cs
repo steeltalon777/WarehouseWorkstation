@@ -1,10 +1,12 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using WarehouseAIWorkstation.App.Bootstrap;
+using WarehouseAIWorkstation.Application.Contracts;
+using WarehouseAIWorkstation.Application.Models;
 
 namespace WarehouseAIWorkstation.App;
 
@@ -24,6 +26,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
             base.OnStartup(e);
 
             _host = HostingExtensions.CreateWarehouseAiHost();
@@ -32,11 +35,26 @@ public partial class App : System.Windows.Application
             _logger.LogInformation("Starting application host");
             await _host.StartAsync();
 
+            var startupTarget = await _host.Services.GetRequiredService<IStartupFlowResolver>().ResolveAsync();
+            if (startupTarget == StartupFlowTarget.BootstrapWizard)
+            {
+                _logger.LogInformation("Bootstrap is not completed. Launching bootstrap wizard before shell creation");
+                var bootstrapCompleted = await _host.Services.GetRequiredService<IBootstrapWizardLauncher>().LaunchAsync(isReBootstrap: false);
+                if (!bootstrapCompleted)
+                {
+                    _logger.LogInformation("Bootstrap wizard closed without completion. Application will exit");
+                    Shutdown(0);
+                    return;
+                }
+            }
+
             _logger.LogDebug("Initializing status bar");
             await _host.Services.GetRequiredService<StatusBarInitializer>().InitializeAsync();
 
             _logger.LogDebug("Creating shell window");
             var shellWindow = WindowFactory.CreateShellWindow(_host.Services);
+            MainWindow = shellWindow;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
             shellWindow.Show();
 
             _logger.LogInformation("Shell window created");

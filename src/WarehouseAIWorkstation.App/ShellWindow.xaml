@@ -4,15 +4,17 @@
         xmlns:conv="clr-namespace:WarehouseAIWorkstation.Presentation.Converters;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:dashVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Dashboard;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:chatVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Chat;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:dirVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Directory;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:attachVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Attachments;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:evidenceVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Evidence;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:recVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Recommendations;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:toolVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:diagVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:setVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Settings;assembly=WarehouseAIWorkstation.Presentation"
-        xmlns:todoVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Todo;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:dashView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Dashboard;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:chatView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Chat;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:dirView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Directory;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:attachView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Attachments;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:evidenceView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Evidence;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:recView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Recommendations;assembly=WarehouseAIWorkstation.Presentation"
@@ -34,6 +36,9 @@
         <DataTemplate DataType="{x:Type chatVm:ChatWorkspaceViewModel}">
             <chatView:ChatWorkspacePage />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type dirVm:DirectoryWorkspaceViewModel}">
+            <dirView:DirectoryWorkspacePage />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type attachVm:AttachmentPageViewModel}">
             <attachView:AttachmentPage />
         </DataTemplate>
@@ -51,9 +56,6 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type setVm:SettingsPageViewModel}">
             <setView:SettingsPage />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type todoVm:TodoPageViewModel}">
-            <todoView:TodoPage />
         </DataTemplate>
     </Window.Resources>
 
@@ -88,7 +90,7 @@
 
             <Border Grid.Column="0" Background="{StaticResource BrushBgPanel}" Padding="8">
                 <StackPanel>
-                    <TextBlock Text="Навигация" FontWeight="Bold" Margin="8" />
+                    <TextBlock Text="{x:Static resources:UiStrings.Shell_Navigation}" FontWeight="Bold" Margin="8" />
                     <ListBox ItemsSource="{Binding NavigationItems}" Background="Transparent" BorderThickness="0">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -112,7 +114,7 @@
 
             <Border Grid.Column="2" Background="{StaticResource BrushBgPanel}" Padding="8">
                 <StackPanel>
-                    <TextBlock Text="Глобальные уведомления" FontWeight="Bold" Margin="8" />
+                    <TextBlock Text="{x:Static resources:UiStrings.Shell_GlobalNotifications}" FontWeight="Bold" Margin="8" />
                     <ItemsControl ItemsSource="{Binding NotificationCenter.Notifications}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

@@ -48,12 +48,15 @@ There is no internal API.
 
 External API access rules:
 - SyncServer access goes through `SyncDiagnosticsClient`.
+- SyncServer auth/catalog contracts are documented in `docs/SYNCSERVER_API_MAP.md`.
+- Workstation authorization policy is documented in `docs/WORKSTATION_AUTHORIZATION_RULES.md`.
 - AI provider diagnostics go through `OpenAiCompatibleDiagnosticsClient`.
 - Application services consume typed clients and return `Result` objects.
 
 ## Business Rules
 - SyncServer is the warehouse source of truth.
 - Local app storage exists only for client settings, secrets, and temporary client state.
+- Workstation Sync access should default to read-only / least-privilege roles.
 - Presentation must stay free of transport and storage concerns.
 - Chat orchestration is not live yet; current code prepares session state and prompt context only.
 

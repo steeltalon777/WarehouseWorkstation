@@ -1,10 +1,13 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
+using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
+using WarehouseAIWorkstation.Domain.Bootstrap;
 using WarehouseAIWorkstation.Domain.Enums;
 using WarehouseAIWorkstation.Domain.Settings;
+using WarehouseAIWorkstation.Presentation.Resources;
 using WarehouseAIWorkstation.Presentation.ViewModels.Shell;
 using WarehouseAIWorkstation.Shared.Logging;
 
@@ -12,10 +15,10 @@ namespace WarehouseAIWorkstation.Presentation.ViewModels.Settings;
 
 public sealed partial class SettingsPageViewModel : PageViewModelBase
 {
-    private const string ModelCatalogHint = "Нажмите \"Обновить список моделей\", когда будут указаны provider, Base URL и API key.";
-
     private readonly IAiModelCatalogService _aiModelCatalogService;
     private readonly ISettingsService _settingsService;
+    private readonly IBootstrapWizardLauncher _bootstrapWizardLauncher;
+    private readonly IRootEligibilityResolver _rootEligibilityResolver;
     private readonly IValidator<AppSettings> _validator;
     private readonly StatusBarViewModel _statusBarViewModel;
     private readonly NotificationCenterViewModel _notificationCenterViewModel;
@@ -24,20 +27,28 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     public SettingsPageViewModel(
         IAiModelCatalogService aiModelCatalogService,
         ISettingsService settingsService,
+        IBootstrapWizardLauncher bootstrapWizardLauncher,
+        IRootEligibilityResolver rootEligibilityResolver,
         IValidator<AppSettings> validator,
         StatusBarViewModel statusBarViewModel,
         ILogger<SettingsPageViewModel> logger,
-        NotificationCenterViewModel notificationCenterViewModel) : base("Настройки")
+        NotificationCenterViewModel notificationCenterViewModel) : base(UiStrings.Settings_Title)
     {
         _aiModelCatalogService = aiModelCatalogService;
         _settingsService = settingsService;
+        _bootstrapWizardLauncher = bootstrapWizardLauncher;
+        _rootEligibilityResolver = rootEligibilityResolver;
         _validator = validator;
         _statusBarViewModel = statusBarViewModel;
         _logger = logger;
         _notificationCenterViewModel = notificationCenterViewModel;
 
         AvailableAiModels = new ObservableCollection<string>();
-        ModelCatalogStatus = ModelCatalogHint;
+        ModelCatalogStatus = UiStrings.Settings_LoadModelsHint;
+        BootstrapStateSummary = UiStrings.Settings_BootstrapNotCompleted;
+        BootstrapCompletedAtSummary = UiStrings.Dash;
+        BootstrapRootIdentitySummary = UiStrings.Dash;
+        RootEligibilitySummary = UiStrings.Settings_RootEligibilityUnknown;
 
         _ = ReloadAsync();
     }
@@ -74,6 +85,64 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     public bool HasAiSyncDeviceToken { get; private set; }
     public ObservableCollection<string> AvailableAiModels { get; }
 
+    private bool _isBootstrapCompleted;
+    public bool IsBootstrapCompleted
+    {
+        get => _isBootstrapCompleted;
+        private set
+        {
+            if (!SetProperty(ref _isBootstrapCompleted, value))
+            {
+                return;
+            }
+
+            RunRootSetupCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private RootEligibilityState _rootEligibilityState = RootEligibilityState.Unknown;
+    public RootEligibilityState RootEligibilityState
+    {
+        get => _rootEligibilityState;
+        private set
+        {
+            if (!SetProperty(ref _rootEligibilityState, value))
+            {
+                return;
+            }
+
+            RunRootSetupCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private string _rootEligibilitySummary = string.Empty;
+    public string RootEligibilitySummary
+    {
+        get => _rootEligibilitySummary;
+        private set => SetProperty(ref _rootEligibilitySummary, value);
+    }
+
+    private string _bootstrapStateSummary = string.Empty;
+    public string BootstrapStateSummary
+    {
+        get => _bootstrapStateSummary;
+        private set => SetProperty(ref _bootstrapStateSummary, value);
+    }
+
+    private string _bootstrapCompletedAtSummary = UiStrings.Dash;
+    public string BootstrapCompletedAtSummary
+    {
+        get => _bootstrapCompletedAtSummary;
+        private set => SetProperty(ref _bootstrapCompletedAtSummary, value);
+    }
+
+    private string _bootstrapRootIdentitySummary = UiStrings.Dash;
+    public string BootstrapRootIdentitySummary
+    {
+        get => _bootstrapRootIdentitySummary;
+        private set => SetProperty(ref _bootstrapRootIdentitySummary, value);
+    }
+
     private bool _isModelCatalogLoading;
     public bool IsModelCatalogLoading
     {
@@ -97,7 +166,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         private set => SetProperty(ref _modelCatalogStatus, value);
     }
 
-    public string ModelCatalogButtonText => IsModelCatalogLoading ? "Загрузка списка..." : "Обновить список моделей";
+    public string ModelCatalogButtonText => IsModelCatalogLoading ? UiStrings.Settings_LoadingModels : UiStrings.Settings_LoadModels;
 
     private string _validationSummary = string.Empty;
     public string ValidationSummary
@@ -128,8 +197,8 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             _logger.LogWarning("Settings validation failed. ErrorCount={ErrorCount}", validationResult.Errors.Count);
             ValidationSummary = string.Join(Environment.NewLine, validationResult.Errors.Select(error => error.ErrorMessage));
             State = PageState.Error;
-            ErrorText = "Настройки не прошли валидацию.";
-            _statusBarViewModel.SetFooter("Ошибка валидации настроек");
+            ErrorText = UiStrings.SettingsError_Validation;
+            _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_ValidationFailed);
             return;
         }
 
@@ -138,16 +207,16 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         {
             _logger.LogWarning("Settings save failed. ErrorCode={ErrorCode}, Error={Error}", saveResult.ErrorCode, saveResult.Error);
             State = PageState.Error;
-            ErrorText = saveResult.Error ?? "Не удалось сохранить настройки.";
-            _statusBarViewModel.SetFooter("Ошибка сохранения настроек");
+            ErrorText = saveResult.Error ?? UiStrings.SettingsError_Save;
+            _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_SaveError);
             return;
         }
 
         EnsureModelOption(AiModel);
 
         _statusBarViewModel.ApplySettings(settings);
-        _statusBarViewModel.SetFooter("Настройки сохранены");
-        _notificationCenterViewModel.Push("Настройки сохранены");
+        _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_Saved);
+        _notificationCenterViewModel.Push(UiStrings.Notification_SettingsSaved);
 
         _logger.LogInformation("Settings saved successfully. AiProviderType={AiProviderType}, AiModel={AiModel}", settings.AiProviderType, settings.AiModel);
         ValidationSummary = string.Empty;
@@ -159,44 +228,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     });
 
     [RelayCommand]
-    private Task ReloadAsync() => ExecuteAsync(async () =>
-    {
-        _logger.LogInformation("Settings reload requested.");
-        var settingsResult = await _settingsService.LoadAsync();
-        if (!settingsResult.IsSuccess || settingsResult.Value is null)
-        {
-            _logger.LogWarning("Settings reload failed. ErrorCode={ErrorCode}, Error={Error}", settingsResult.ErrorCode, settingsResult.Error);
-            State = PageState.Error;
-            ErrorText = settingsResult.Error ?? "Не удалось загрузить настройки.";
-            return;
-        }
-
-        var secretsResult = await _settingsService.LoadSecretsAsync();
-        if (!secretsResult.IsSuccess || secretsResult.Value is null)
-        {
-            _logger.LogWarning("Settings secrets reload failed. ErrorCode={ErrorCode}, Error={Error}", secretsResult.ErrorCode, secretsResult.Error);
-            State = PageState.Error;
-            ErrorText = secretsResult.Error ?? "Не удалось загрузить секреты.";
-            return;
-        }
-
-        ApplySettings(settingsResult.Value);
-        ApplySecrets(secretsResult.Value);
-        _statusBarViewModel.ApplySettings(settingsResult.Value);
-        _statusBarViewModel.SetFooter("Настройки загружены");
-        ValidationSummary = string.Empty;
-        ErrorText = string.Empty;
-        State = PageState.Data;
-        _logger.LogInformation(
-            "Settings reloaded. AiProviderType={AiProviderType}, AiBaseUrl={AiBaseUrl}, AiModel={AiModel}, HumanUserToken={HumanUserToken}, AiApiKey={AiApiKey}, AiSyncUserToken={AiSyncUserToken}, AiSyncDeviceToken={AiSyncDeviceToken}",
-            settingsResult.Value.AiProviderType,
-            settingsResult.Value.AiBaseUrl,
-            settingsResult.Value.AiModel,
-            LogSanitizer.SecretPresence(secretsResult.Value.HumanUserToken),
-            LogSanitizer.SecretPresence(secretsResult.Value.AiApiKey),
-            LogSanitizer.SecretPresence(secretsResult.Value.AiSyncUserToken),
-            LogSanitizer.SecretPresence(secretsResult.Value.AiSyncDeviceToken));
-    });
+    private Task ReloadAsync() => ExecuteAsync(LoadCurrentSettingsAsync);
 
     [RelayCommand]
     private Task ResetToDefaultsAsync() => ExecuteAsync(async () =>
@@ -207,19 +239,37 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         {
             _logger.LogWarning("Settings reset to defaults failed. ErrorCode={ErrorCode}, Error={Error}", resetResult.ErrorCode, resetResult.Error);
             State = PageState.Error;
-            ErrorText = resetResult.Error ?? "Не удалось сбросить настройки.";
+            ErrorText = resetResult.Error ?? UiStrings.SettingsError_Reset;
             return;
         }
 
         ApplySettings(resetResult.Value);
         ClearSecretInputs();
         _statusBarViewModel.ApplySettings(resetResult.Value);
-        _statusBarViewModel.SetFooter("Настройки сброшены");
-        _notificationCenterViewModel.Push("Настройки сброшены к значениям по умолчанию");
+        _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_Reset);
+        _notificationCenterViewModel.Push(UiStrings.Notification_SettingsReset);
         ValidationSummary = string.Empty;
         ErrorText = string.Empty;
         State = PageState.Data;
         _logger.LogInformation("Settings reset to defaults completed.");
+    });
+
+    [RelayCommand(CanExecute = nameof(CanRunRootSetup))]
+    private Task RunRootSetupAsync() => ExecuteAsync(async () =>
+    {
+        _logger.LogInformation("Root setup restart requested from settings page.");
+        var completed = await _bootstrapWizardLauncher.LaunchAsync(true);
+        if (!completed)
+        {
+            _statusBarViewModel.SetFooter(UiStrings.Settings_RootSetupCancelled);
+            State = PageState.Data;
+            ErrorText = string.Empty;
+            return;
+        }
+
+        await LoadCurrentSettingsAsync();
+        _statusBarViewModel.SetFooter(UiStrings.Settings_RootSetupCompleted);
+        _notificationCenterViewModel.Push(UiStrings.Settings_RootSetupCompleted);
     });
 
     [RelayCommand(CanExecute = nameof(CanLoadAiModels))]
@@ -227,7 +277,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     {
         IsModelCatalogLoading = true;
         _logger.LogInformation("AI model catalog load requested. AiProviderType={AiProviderType}, AiBaseUrl={AiBaseUrl}, CurrentModel={AiModel}", AiProviderType, AiBaseUrl, AiModel);
-        ModelCatalogStatus = "Загружаю список моделей у провайдера...";
+        ModelCatalogStatus = UiStrings.SettingsState_CatalogLoading;
 
         try
         {
@@ -237,8 +287,8 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             if (!modelsResult.IsSuccess || modelsResult.Value is null)
             {
                 _logger.LogWarning("AI model catalog load failed. ErrorCode={ErrorCode}, Error={Error}", modelsResult.ErrorCode, modelsResult.Error);
-                ModelCatalogStatus = modelsResult.Error ?? "Не удалось загрузить список моделей.";
-                _statusBarViewModel.SetFooter("Список моделей AI не загружен");
+                ModelCatalogStatus = modelsResult.Error ?? UiStrings.SettingsError_Models;
+                _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_CatalogNotLoaded);
                 return;
             }
 
@@ -253,21 +303,23 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             OnPropertyChanged(nameof(AiModel));
             _logger.LogInformation("AI model catalog loaded. AiProviderType={AiProviderType}, AiBaseUrl={AiBaseUrl}, ModelCount={ModelCount}, SelectedModel={SelectedModel}", AiProviderType, AiBaseUrl, AvailableAiModels.Count, AiModel);
 
-            ModelCatalogStatus = $"Получено моделей: {AvailableAiModels.Count}.";
-            _statusBarViewModel.SetFooter("Список моделей AI обновлен");
-            _notificationCenterViewModel.Push($"Список моделей AI обновлен: {AvailableAiModels.Count}");
+            ModelCatalogStatus = string.Format(UiStrings.Settings_ModelsReceivedFmt, AvailableAiModels.Count);
+            _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_CatalogUpdated);
+            _notificationCenterViewModel.Push(string.Format(UiStrings.Notification_ModelsUpdatedFmt, AvailableAiModels.Count));
         }
         catch (Exception exception)
         {
             _logger.LogError(exception, "AI model catalog load crashed. AiProviderType={AiProviderType}, AiBaseUrl={AiBaseUrl}", AiProviderType, AiBaseUrl);
-            ModelCatalogStatus = $"Ошибка загрузки списка моделей: {exception.Message}";
-            _statusBarViewModel.SetFooter("Ошибка загрузки списка моделей AI");
+            ModelCatalogStatus = string.Format(UiStrings.SettingsError_ModelsLoadFmt, exception.Message);
+            _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_CatalogError);
         }
         finally
         {
             IsModelCatalogLoading = false;
         }
     }
+
+    private bool CanRunRootSetup() => RootEligibilityState == RootEligibilityState.Allowed;
 
     private bool CanLoadAiModels() => !IsModelCatalogLoading;
 
@@ -284,7 +336,77 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             _logger.LogError(exception, "Settings page action failed.");
             State = PageState.Error;
             ErrorText = exception.Message;
-            _statusBarViewModel.SetFooter("Ошибка страницы настроек");
+            _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_PageError);
+        }
+    }
+
+    private async Task LoadCurrentSettingsAsync()
+    {
+        _logger.LogInformation("Settings reload requested.");
+        var settingsResult = await _settingsService.LoadAsync();
+        if (!settingsResult.IsSuccess || settingsResult.Value is null)
+        {
+            _logger.LogWarning("Settings reload failed. ErrorCode={ErrorCode}, Error={Error}", settingsResult.ErrorCode, settingsResult.Error);
+            State = PageState.Error;
+            ErrorText = settingsResult.Error ?? UiStrings.SettingsError_Load;
+            return;
+        }
+
+        var secretsResult = await _settingsService.LoadSecretsAsync();
+        if (!secretsResult.IsSuccess || secretsResult.Value is null)
+        {
+            _logger.LogWarning("Settings secrets reload failed. ErrorCode={ErrorCode}, Error={Error}", secretsResult.ErrorCode, secretsResult.Error);
+            State = PageState.Error;
+            ErrorText = secretsResult.Error ?? UiStrings.SettingsError_Secrets;
+            return;
+        }
+
+        ApplySettings(settingsResult.Value);
+        ApplySecrets(secretsResult.Value);
+        _statusBarViewModel.ApplySettings(settingsResult.Value);
+        _statusBarViewModel.SetFooter(UiStrings.SettingsFeedback_Loaded);
+        ValidationSummary = string.Empty;
+        ErrorText = string.Empty;
+        State = PageState.Data;
+
+        await CheckRootEligibilityAsync();
+
+        _logger.LogInformation(
+            "Settings reloaded. AiProviderType={AiProviderType}, AiBaseUrl={AiBaseUrl}, AiModel={AiModel}, HumanUserToken={HumanUserToken}, AiApiKey={AiApiKey}, AiSyncUserToken={AiSyncUserToken}, AiSyncDeviceToken={AiSyncDeviceToken}, BootstrapState={BootstrapState}",
+            settingsResult.Value.AiProviderType,
+            settingsResult.Value.AiBaseUrl,
+            settingsResult.Value.AiModel,
+            LogSanitizer.SecretPresence(secretsResult.Value.HumanUserToken),
+            LogSanitizer.SecretPresence(secretsResult.Value.AiApiKey),
+            LogSanitizer.SecretPresence(secretsResult.Value.AiSyncUserToken),
+            LogSanitizer.SecretPresence(secretsResult.Value.AiSyncDeviceToken),
+            settingsResult.Value.BootstrapState);
+    }
+
+    private async Task CheckRootEligibilityAsync()
+    {
+        try
+        {
+            var eligibility = await _rootEligibilityResolver.ResolveAsync();
+            RootEligibilityState = eligibility.State;
+            RootEligibilitySummary = eligibility.State switch
+            {
+                RootEligibilityState.Allowed => UiStrings.Settings_RootEligibilityAllowed,
+                RootEligibilityState.Denied => UiStrings.Settings_RootEligibilityDenied,
+                RootEligibilityState.Error => UiStrings.Settings_RootEligibilityError,
+                _ => eligibility.Reason ?? UiStrings.Settings_RootEligibilityUnknown
+            };
+
+            _logger.LogInformation(
+                "Root eligibility check completed. State={State}, Reason={Reason}",
+                eligibility.State,
+                eligibility.Reason);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Root eligibility check failed with exception.");
+            RootEligibilityState = RootEligibilityState.Error;
+            RootEligibilitySummary = $"Ошибка проверки: {ex.Message}";
         }
     }
 
@@ -312,7 +434,8 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             TimeZoneId = TimeZoneId,
             TimestampFormat = TimestampFormat,
             PreferredPdfHandlingMode = PreferredPdfHandlingMode,
-            EnableVisionRouting = EnableVisionRouting
+            EnableVisionRouting = EnableVisionRouting,
+            BootstrapState = IsBootstrapCompleted ? BootstrapState.Completed : BootstrapState.NotCompleted
         };
     }
 
@@ -351,9 +474,16 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         PreferredPdfHandlingMode = settings.PreferredPdfHandlingMode;
         EnableVisionRouting = settings.EnableVisionRouting;
 
+        IsBootstrapCompleted = settings.BootstrapState == BootstrapState.Completed;
+        BootstrapStateSummary = IsBootstrapCompleted ? UiStrings.Settings_BootstrapCompleted : UiStrings.Settings_BootstrapNotCompleted;
+        BootstrapCompletedAtSummary = settings.BootstrapCompletedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss") ?? UiStrings.Dash;
+        BootstrapRootIdentitySummary = string.IsNullOrWhiteSpace(settings.BootstrapRootUserIdentity)
+            ? UiStrings.Dash
+            : settings.BootstrapRootUserIdentity;
+
         AvailableAiModels.Clear();
         EnsureModelOption(settings.AiModel);
-        ModelCatalogStatus = ModelCatalogHint;
+        ModelCatalogStatus = UiStrings.Settings_LoadModelsHint;
 
         OnPropertyChanged(string.Empty);
     }

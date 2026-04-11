@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\App.xaml
-1-550770063
+2-1176322537
 
-9855085231
+11-561157616
 241-1329837476
-ShellWindow.xaml;
+BootstrapWizardWindow.xaml;ShellWindow.xaml;
 
 False
 

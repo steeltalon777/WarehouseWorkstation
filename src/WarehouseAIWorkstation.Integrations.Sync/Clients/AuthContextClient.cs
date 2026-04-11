@@ -75,20 +75,24 @@ public sealed class AuthContextClient : IAuthContextClient
 
         return new AuthContextResponse
         {
-            Username = GetString(root, "username", "userName", "login"),
+            Username = TryGetNestedString(root, "user", "username", "userName", "login") ?? GetString(root, "username", "userName", "login"),
             Role = GetString(root, "role"),
-            IsRoot = GetBool(root, "isRoot"),
-            DefaultSiteName = TryGetNestedString(root, "defaultSite", "name") ?? GetString(root, "defaultSiteName"),
+            IsRoot = GetBool(root, "is_root", "isRoot"),
+            DefaultSiteName = TryGetNestedString(root, "default_site", "name")
+                ?? TryGetNestedString(root, "defaultSite", "name")
+                ?? GetString(root, "default_site_name", "defaultSiteName"),
             AvailableSiteNames = GetSiteNames(root)
         };
     }
 
     private static IReadOnlyList<string> GetSiteNames(JsonElement root)
     {
-        if (TryGetArray(root, "sites", out var sites) || TryGetArray(root, "availableSites", out sites))
+        if (TryGetArray(root, "available_sites", out var sites)
+            || TryGetArray(root, "sites", out sites)
+            || TryGetArray(root, "availableSites", out sites))
         {
             return sites.EnumerateArray()
-                .Select(site => TryGetNestedString(site, "site", "name") ?? GetString(site, "name", "title"))
+                .Select(site => TryGetNestedString(site, "site", "name", "title") ?? GetString(site, "name", "title"))
                 .Where(name => !string.IsNullOrWhiteSpace(name))
                 .Cast<string>()
                 .ToArray();
@@ -134,15 +138,21 @@ public sealed class AuthContextClient : IAuthContextClient
         return false;
     }
 
-    private static string? TryGetNestedString(JsonElement root, string propertyName, string nestedPropertyName)
+    private static string? TryGetNestedString(JsonElement root, string propertyName, params string[] nestedPropertyNames)
     {
         if (!root.TryGetProperty(propertyName, out var element) || element.ValueKind != JsonValueKind.Object)
         {
             return null;
         }
 
-        return element.TryGetProperty(nestedPropertyName, out var nested) && nested.ValueKind == JsonValueKind.String
-            ? nested.GetString()
-            : null;
+        foreach (var nestedPropertyName in nestedPropertyNames)
+        {
+            if (element.TryGetProperty(nestedPropertyName, out var nested) && nested.ValueKind == JsonValueKind.String)
+            {
+                return nested.GetString();
+            }
+        }
+
+        return null;
     }
 }

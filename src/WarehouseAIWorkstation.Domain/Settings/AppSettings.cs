@@ -1,3 +1,5 @@
+using WarehouseAIWorkstation.Domain.Bootstrap;
+
 namespace WarehouseAIWorkstation.Domain.Settings;
 
 public sealed class AppSettings
@@ -44,6 +46,14 @@ public sealed class AppSettings
 
     public bool EnableVisionRouting { get; set; } = true;
 
+    public BootstrapState BootstrapState { get; set; } = BootstrapState.NotCompleted;
+
+    public DateTimeOffset? BootstrapCompletedAt { get; set; }
+
+    public string? BootstrapRootUserIdentity { get; set; }
+
+    public int BootstrapProtocolVersion { get; set; } = 1;
+
     public static AppSettings CreateDefault() => new();
 
     public AppSettings Clone()
@@ -70,7 +80,11 @@ public sealed class AppSettings
             TimeZoneId = TimeZoneId,
             TimestampFormat = TimestampFormat,
             PreferredPdfHandlingMode = PreferredPdfHandlingMode,
-            EnableVisionRouting = EnableVisionRouting
+            EnableVisionRouting = EnableVisionRouting,
+            BootstrapState = BootstrapState,
+            BootstrapCompletedAt = BootstrapCompletedAt,
+            BootstrapRootUserIdentity = BootstrapRootUserIdentity,
+            BootstrapProtocolVersion = BootstrapProtocolVersion
         };
     }
 }

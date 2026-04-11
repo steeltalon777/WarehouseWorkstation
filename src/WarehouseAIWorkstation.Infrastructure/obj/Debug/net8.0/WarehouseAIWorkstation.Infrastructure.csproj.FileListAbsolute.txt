@@ -15,3 +15,4 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Deb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Infrastructure.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Infrastructure.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Infrastructure\obj\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.sourcelink.json

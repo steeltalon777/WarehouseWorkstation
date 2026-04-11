@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
 
-10-302283338
+12-923767640
 
-341636701797
+501044326934
 2201130472682
-Styles\Theme.xaml;Views\Attachments\AttachmentPage.xaml;Views\Chat\ChatWorkspacePage.xaml;Views\Dashboard\DashboardPage.xaml;Views\Diagnostics\DiagnosticsPage.xaml;Views\Evidence\EvidencePage.xaml;Views\Recommendations\RecommendationsPage.xaml;Views\Settings\SettingsPage.xaml;Views\Todo\TodoPage.xaml;Views\ToolLog\ToolLogPage.xaml;
+Styles\Theme.xaml;Views\Attachments\AttachmentPage.xaml;Views\Bootstrap\BootstrapWizardView.xaml;Views\Chat\ChatWorkspacePage.xaml;Views\Dashboard\DashboardPage.xaml;Views\Diagnostics\DiagnosticsPage.xaml;Views\Directory\DirectoryWorkspacePage.xaml;Views\Evidence\EvidencePage.xaml;Views\Recommendations\RecommendationsPage.xaml;Views\Settings\SettingsPage.xaml;Views\Todo\TodoPage.xaml;Views\ToolLog\ToolLogPage.xaml;
 
 False
 

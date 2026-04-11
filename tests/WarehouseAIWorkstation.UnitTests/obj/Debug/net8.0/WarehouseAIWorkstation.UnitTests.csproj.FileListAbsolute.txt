@@ -125,3 +125,4 @@ D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.UnitTests\bin\Debug\
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.UnitTests\bin\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.pdb
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.UnitTests\bin\Debug\net8.0\WarehouseAIWorkstation.Integrations.AI.pdb
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.UnitTests\bin\Debug\net8.0\WarehouseAIWorkstation.Integrations.Sync.pdb
+D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.UnitTests\obj\Debug\net8.0\WarehouseAIWorkstation.UnitTests.sourcelink.json

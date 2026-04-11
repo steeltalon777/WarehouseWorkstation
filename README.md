@@ -1,7 +1,7 @@
 ﻿# Warehouse AI Workstation
 
 ## Project Overview
-Warehouse AI Workstation is a desktop AI workstation for warehouse analysis.
+Warehouse AI Workstation is a desktop AI workstation for warehouse analysis and read-heavy work with warehouse directories, operations, and balances.
 
 It is a .NET 8 WPF application that combines:
 - a shell-based desktop UI
@@ -14,6 +14,7 @@ Current repository focus:
 - settings and diagnostics
 - chat/session foundation
 - attachment intake routing
+- SyncServer contract documentation for workstation authorization and endpoint usage
 - architecture for later AI orchestration
 
 Not implemented yet:
@@ -107,9 +108,26 @@ At runtime, settings and secrets are stored under:
 ## API Overview
 There is no internal HTTP API in this repository.
 
-The application currently calls external endpoints only through typed integration clients:
-- SyncServer: `/api/v1/health`, `/api/v1/ready`, `/api/v1/auth/context`
-- AI provider: `/v1/models` for OpenAI-compatible diagnostics
+The application talks to external systems only through typed integration clients.
+
+Current SyncServer typed-client coverage:
+- `/api/v1/health`
+- `/api/v1/ready`
+- `/api/v1/auth/context`
+- `/api/v1/catalog/read/*`
+- `/api/v1/catalog/units`
+- `/api/v1/catalog/sites`
+- `/api/v1/ping` for device-token validation
+
+Target workstation SyncServer scope documented in this repo:
+- directories / catalog browse
+- operations
+- balances
+- reports
+
+Reference docs:
+- `docs/SYNCSERVER_API_MAP.md`
+- `docs/WORKSTATION_AUTHORIZATION_RULES.md`
 
 ## Useful Starting Points
 - App startup: `src/WarehouseAIWorkstation.App/App.xaml.cs`
@@ -126,4 +144,6 @@ The application currently calls external endpoints only through typed integratio
 - `AI_CONTEXT.md`
 - `AI_ENTRY_POINTS.md`
 - `MEMORY.md`
+- `docs/SYNCSERVER_API_MAP.md`
+- `docs/WORKSTATION_AUTHORIZATION_RULES.md`
 - `docs/adr/`

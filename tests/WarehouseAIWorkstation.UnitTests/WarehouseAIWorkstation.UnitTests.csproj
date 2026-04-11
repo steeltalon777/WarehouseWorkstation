@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Application\WarehouseAIWorkstation.Application.csproj" />
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Domain\WarehouseAIWorkstation.Domain.csproj" />
+    <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Infrastructure\WarehouseAIWorkstation.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Integrations.AI\WarehouseAIWorkstation.Integrations.AI.csproj" />
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Integrations.Sync\WarehouseAIWorkstation.Integrations.Sync.csproj" />
   </ItemGroup>

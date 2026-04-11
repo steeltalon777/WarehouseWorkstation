@@ -11,6 +11,7 @@
           "Microsoft.NET.Test.Sdk": "17.11.1",
           "WarehouseAIWorkstation.Application": "1.0.0",
           "WarehouseAIWorkstation.Domain": "1.0.0",
+          "WarehouseAIWorkstation.Infrastructure": "1.0.0",
           "WarehouseAIWorkstation.Integrations.AI": "1.0.0",
           "WarehouseAIWorkstation.Integrations.Sync": "1.0.0",
           "xunit": "2.9.2",

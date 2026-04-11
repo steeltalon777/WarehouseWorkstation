@@ -72,3 +72,6 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-w
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\bin\Debug\net8.0-windows\Microsoft.Extensions.Http.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\bin\Debug\net8.0-windows\Serilog.Sinks.Debug.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\bin\Debug\net8.0-windows\Serilog.Sinks.File.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\WarehouseAIWorkstation.App.sourcelink.json
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\BootstrapWizardWindow.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\BootstrapWizardWindow.g.cs

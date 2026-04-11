@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Enums;
 using WarehouseAIWorkstation.Presentation.Navigation;
+using WarehouseAIWorkstation.Presentation.Resources;
 
 namespace WarehouseAIWorkstation.Presentation.ViewModels.Shell;
 
@@ -21,17 +22,15 @@ public sealed partial class ShellViewModel : ViewModelBase
 
         NavigationItems = new ObservableCollection<NavigationItemViewModel>
         {
-            new(AppPageKey.Dashboard, "Главная"),
-            new(AppPageKey.Chat, "AI Чат"),
-            new(AppPageKey.Attachments, "Вложения"),
-            new(AppPageKey.Evidence, "Анализ"),
-            new(AppPageKey.Recommendations, "Рекомендации"),
-            new(AppPageKey.ToolLog, "Журнал tools"),
-            new(AppPageKey.Diagnostics, "Диагностика"),
-            new(AppPageKey.Settings, "Настройки"),
-            new(AppPageKey.OperationsTodo, "Операции (TODO)", false),
-            new(AppPageKey.DirectoriesTodo, "Справочники (TODO)", false),
-            new(AppPageKey.MonitoringTodo, "Мониторинг (TODO)", false)
+            new(AppPageKey.Dashboard, UiStrings.Nav_Dashboard),
+            new(AppPageKey.Chat, UiStrings.Nav_Chat),
+            new(AppPageKey.DirectoryWorkspace, UiStrings.Nav_DirectoryWorkspace),
+            new(AppPageKey.Attachments, UiStrings.Nav_Attachments),
+            new(AppPageKey.Evidence, UiStrings.Nav_Evidence),
+            new(AppPageKey.Recommendations, UiStrings.Nav_Recommendations),
+            new(AppPageKey.ToolLog, UiStrings.Nav_ToolLog),
+            new(AppPageKey.Diagnostics, UiStrings.Nav_Diagnostics),
+            new(AppPageKey.Settings, UiStrings.Nav_Settings)
         };
 
         _navigationService.CurrentPageChanged += (_, _) =>

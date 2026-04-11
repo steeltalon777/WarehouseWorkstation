@@ -1,15 +1,19 @@
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
+using WarehouseAIWorkstation.Domain.Bootstrap;
 using WarehouseAIWorkstation.Domain.Settings;
+using WarehouseAIWorkstation.Infrastructure.Bootstrap;
 using WarehouseAIWorkstation.Infrastructure.Secrets;
 using WarehouseAIWorkstation.Infrastructure.Settings;
 using WarehouseAIWorkstation.Integrations.AI.Clients;
 using WarehouseAIWorkstation.Integrations.Sync.Clients;
 using WarehouseAIWorkstation.Presentation.ViewModels.Attachments;
+using WarehouseAIWorkstation.Presentation.ViewModels.Bootstrap;
 using WarehouseAIWorkstation.Presentation.ViewModels.Chat;
+using WarehouseAIWorkstation.Presentation.ViewModels.Directory;
 using WarehouseAIWorkstation.Presentation.ViewModels.Dashboard;
 using WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;
 using WarehouseAIWorkstation.Presentation.ViewModels.Evidence;
@@ -30,6 +34,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
         services.AddSingleton<ISecretStore, LocalProtectedSecretStore>();
+        services.AddSingleton<IBootstrapStateStore, JsonBootstrapStateStore>();
 
         services.AddSingleton<IChatSessionService, StubChatSessionService>();
         services.AddSingleton<IAttachmentWorkflowService, StubAttachmentWorkflowService>();
@@ -41,6 +46,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAiConversationService, AiConversationService>();
         services.AddSingleton<IDirectoryAuditService, DirectoryAuditService>();
         services.AddSingleton<IDirectoryAuditHeuristics, DirectoryAuditHeuristics>();
+        services.AddSingleton<DirectoryWorkspaceService>();
+        services.AddSingleton<IItemsDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
+        services.AddSingleton<ICategoriesDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
+        services.AddSingleton<IUnitsDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
+        services.AddSingleton<IBatchDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
+        services.AddSingleton<IRecommendationService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
         services.AddSingleton<IConversationRequestBuilder, ConversationRequestBuilder>();
         services.AddSingleton<IToolRegistry, ToolRegistry>();
         services.AddSingleton<IToolExecutor, ToolExecutor>();
@@ -54,6 +65,14 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPromptContextBuilder, PromptContextBuilder>();
         services.AddSingleton<IChatSessionStore, InMemoryChatSessionStore>();
         services.AddSingleton<IToolExecutionHistoryService, InMemoryToolExecutionHistoryService>();
+        services.AddHttpClient<IBootstrapSyncClient, BootstrapSyncClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        services.AddSingleton<IRootEligibilityResolver, RootEligibilityResolver>();
+        services.AddSingleton<IBootstrapOrchestrationService, BootstrapOrchestrationService>();
+        services.AddSingleton<IStartupFlowResolver, StartupFlowResolver>();
+        services.AddSingleton<IBootstrapWizardLauncher, BootstrapWizardLauncher>();
 
         services.AddHttpClient<ISyncDiagnosticsClient, SyncDiagnosticsClient>(client =>
         {
@@ -61,6 +80,11 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddHttpClient<IAuthContextClient, AuthContextClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
+
+        services.AddHttpClient<IDeviceTokenValidator, DeviceTokenValidator>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
         });
@@ -86,12 +110,20 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<ChatWorkspaceViewModel>();
+        services.AddSingleton<ItemsPageViewModel>();
+        services.AddSingleton<CategoriesPageViewModel>();
+        services.AddSingleton<UnitsPageViewModel>();
+        services.AddSingleton<TreePageViewModel>();
+        services.AddSingleton<BatchWorkspaceViewModel>();
+        services.AddSingleton<RecommendationsWorkspaceViewModel>();
+        services.AddSingleton<DirectoryWorkspaceViewModel>();
         services.AddSingleton<AttachmentPageViewModel>();
         services.AddSingleton<EvidencePageViewModel>();
         services.AddSingleton<RecommendationsPageViewModel>();
         services.AddSingleton<ToolLogPageViewModel>();
         services.AddSingleton<DiagnosticsPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
+        services.AddTransient<BootstrapWizardViewModel>();
 
         services.AddNavigation();
         services.AddSingleton<ShellViewModel>();

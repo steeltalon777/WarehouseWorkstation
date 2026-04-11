@@ -21,3 +21,4 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Application\bin\Debug\
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Application\bin\Debug\net8.0\WarehouseAIWorkstation.Infrastructure.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Application\bin\Debug\net8.0\WarehouseAIWorkstation.Integrations.AI.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Application\bin\Debug\net8.0\WarehouseAIWorkstation.Integrations.Sync.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Application\obj\Debug\net8.0\WarehouseAIWorkstation.Application.sourcelink.json

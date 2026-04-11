@@ -55,6 +55,33 @@ public sealed class CatalogReadClientSmokeTests
         Assert.Equal("Метизы", result.Value![0].Name);
     }
 
+    [Fact]
+    public async Task GetCategoryParentChainAsync_ParsesParentChainSummaryPayload()
+    {
+        var client = CreateClient("""
+            {
+              "category_id": 501,
+              "parent_chain_summary": [
+                {
+                  "category_id": 100,
+                  "category_name": "Склад"
+                },
+                {
+                  "category_id": 500,
+                  "name": "Метизы"
+                }
+              ]
+            }
+            """);
+
+        var result = await client.GetCategoryParentChainAsync("https://sync.local", "user-token", 501, null);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, result.Value!.Count);
+        Assert.Equal("Склад", result.Value[0].Name);
+        Assert.Equal("Метизы", result.Value[1].Name);
+    }
+
     private static CatalogReadClient CreateClient(string payload)
     {
         var handler = new FakeHttpMessageHandler(payload);

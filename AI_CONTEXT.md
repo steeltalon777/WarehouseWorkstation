@@ -76,6 +76,7 @@ Rules:
 - `Presentation` must not create `HttpClient`
 - `Presentation` must not do file persistence or low-level parsing
 - all external calls must go through registered services and typed clients
+- SyncServer role usage should stay least-privilege and read-mostly; see `docs/SYNCSERVER_API_MAP.md` and `docs/WORKSTATION_AUTHORIZATION_RULES.md`
 
 ## Architecture Constraints
 - Active code is under `src/` and `tests/`; ignore the legacy top-level `WarehouseAIWorkstation/` folder.

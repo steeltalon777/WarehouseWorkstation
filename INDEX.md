@@ -76,6 +76,9 @@ Ignore:
 - `PromptContextBuilder`
 - `InMemoryChatSessionStore`
 - `SyncDiagnosticsClient`
+- `AuthContextClient`
+- `CatalogReadClient`
+- `DeviceTokenValidator`
 - `OpenAiCompatibleDiagnosticsClient`
 
 ## Future Modules
@@ -91,3 +94,16 @@ Ignore:
 - `docs/adr/0003-settings-and-secrets-separated.md`
 - `docs/adr/0004-external-integrations-through-typed-clients.md`
 - `docs/adr/0005-conversation-foundation-before-live-chat.md`
+
+## Stage Docs
+- `docs/STAGE1_REPORT.md`
+- `docs/STAGE2_BOOTSTRAP_ROOT_SETUP_TZ.md`
+
+## SyncServer Contract Docs
+- `docs/SYNCSERVER_API_MAP.md`
+- `docs/WORKSTATION_AUTHORIZATION_RULES.md`
+
+Notes:
+- target workstation scope is directories, operations, balances, and reports
+- default authorization model is least-privilege and read-mostly
+- site users should normally be read-only

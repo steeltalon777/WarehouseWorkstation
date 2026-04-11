@@ -13,3 +13,4 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Domain.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Domain.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Domain\obj\Debug\net8.0\WarehouseAIWorkstation.Domain.sourcelink.json

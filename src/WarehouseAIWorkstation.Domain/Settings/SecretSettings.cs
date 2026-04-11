@@ -1,4 +1,4 @@
-namespace WarehouseAIWorkstation.Domain.Settings;
+﻿namespace WarehouseAIWorkstation.Domain.Settings;
 
 public sealed class SecretSettings
 {
@@ -10,6 +10,10 @@ public sealed class SecretSettings
 
     public string AiSyncDeviceToken { get; set; } = string.Empty;
 
+    public string RootUserToken { get; set; } = string.Empty;
+
+    public string DeviceToken { get; set; } = string.Empty;
+
     public SecretSettings Clone()
     {
         return new SecretSettings
@@ -17,7 +21,9 @@ public sealed class SecretSettings
             HumanUserToken = HumanUserToken,
             AiApiKey = AiApiKey,
             AiSyncUserToken = AiSyncUserToken,
-            AiSyncDeviceToken = AiSyncDeviceToken
+            AiSyncDeviceToken = AiSyncDeviceToken,
+            RootUserToken = RootUserToken,
+            DeviceToken = DeviceToken
         };
     }
 }

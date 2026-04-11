@@ -1,6 +1,7 @@
 <UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Recommendations.RecommendationsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources">
     <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -13,7 +14,7 @@
                 Background="{StaticResource BrushBgPanelAlt}"
                 CornerRadius="8">
             <StackPanel>
-                <TextBlock Text="Итог аудита" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="{x:Static resources:UiStrings.Recommendations_Title}" FontSize="20" FontWeight="Bold" />
                 <TextBlock Text="{Binding Summary}" Margin="0,8,0,0" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding ErrorText}" Foreground="Tomato" Margin="0,6,0,0" TextWrapping="Wrap" />
             </StackPanel>
@@ -25,7 +26,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <GroupBox Header="Findings" Grid.Column="0" Margin="0,0,8,0">
+            <GroupBox Header="{x:Static resources:UiStrings.Recommendations_Findings}" Grid.Column="0" Margin="0,0,8,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Findings}">
                         <ItemsControl.ItemTemplate>
@@ -37,16 +38,16 @@
                                     <StackPanel>
                                         <TextBlock Text="{Binding Title}" FontWeight="Bold" TextWrapping="Wrap" />
                                         <WrapPanel Margin="0,6,0,0">
-                                            <TextBlock Text="{Binding Severity, StringFormat=Severity: {0}}" Margin="0,0,12,0" />
-                                            <TextBlock Text="{Binding Confidence, StringFormat=Confidence: {0}}" Margin="0,0,12,0" />
-                                            <TextBlock Text="{Binding Type, StringFormat=Type: {0}}" />
+                                            <TextBlock Text="{Binding Severity, StringFormat={x:Static resources:UiStrings.Recommendations_SeverityFmt}}" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding Confidence, StringFormat={x:Static resources:UiStrings.Recommendations_ConfidenceFmt}}" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding Type, StringFormat={x:Static resources:UiStrings.Recommendations_TypeFmt}}" />
                                         </WrapPanel>
                                         <TextBlock Text="{Binding Description}" Margin="0,6,0,0" TextWrapping="Wrap" />
-                                        <TextBlock Text="Evidence" Margin="0,10,0,0" FontWeight="Bold" />
+                                        <TextBlock Text="{x:Static resources:UiStrings.Recommendations_Evidence}" Margin="0,10,0,0" FontWeight="Bold" />
                                         <Border Background="{StaticResource BrushBgPanel}" Padding="8" Margin="0,4,0,0" CornerRadius="4">
                                             <TextBlock Text="{Binding Evidence}" TextWrapping="Wrap" />
                                         </Border>
-                                        <TextBlock Text="Recommendations" Margin="0,10,0,0" FontWeight="Bold" />
+                                        <TextBlock Text="{x:Static resources:UiStrings.Recommendations_Recommendations}" Margin="0,10,0,0" FontWeight="Bold" />
                                         <Border Background="{StaticResource BrushBgPanel}" Padding="8" Margin="0,4,0,0" CornerRadius="4">
                                             <TextBlock Text="{Binding Recommendations}" TextWrapping="Wrap" />
                                         </Border>
@@ -58,7 +59,7 @@
                 </ScrollViewer>
             </GroupBox>
 
-            <GroupBox Header="Recommended next actions" Grid.Column="1">
+            <GroupBox Header="{x:Static resources:UiStrings.Recommendations_Actions}" Grid.Column="1">
                 <ListBox ItemsSource="{Binding RecommendedActions}"
                          Background="Transparent"
                          BorderThickness="0" />

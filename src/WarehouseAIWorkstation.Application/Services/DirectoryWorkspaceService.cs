@@ -28,14 +28,17 @@ public sealed class DirectoryWorkspaceService : IItemsDirectoryService, ICategor
         _logger = logger;
     }
 
-    public Task<Result<IReadOnlyList<DirectoryItem>>> GetItemsAsync(string? searchName, string? searchSku, string? categoryId, bool? isActive, int page, int pageSize, CancellationToken ct = default) =>
-        QueryAsync(_items, page, pageSize, ct, item =>
+    public async Task<Result<IReadOnlyList<DirectoryItem>>> GetItemsAsync(string? searchName, string? searchSku, string? categoryId, bool? isActive, int page, int pageSize, CancellationToken ct = default)
+    {
+        await EnsureLoadedAsync(ct);
+        return await QueryAsync(_items, page, pageSize, ct, item =>
             (string.IsNullOrWhiteSpace(searchName) || item.Name.Contains(searchName, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(searchSku) || (item.Sku ?? string.Empty).Contains(searchSku, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(categoryId) || string.Equals(item.CategoryId, categoryId, StringComparison.OrdinalIgnoreCase)) &&
             (!isActive.HasValue || item.IsActive == isActive.Value),
             item => item.Name,
             Clone);
+    }
 
     public async Task<Result<DirectoryItem>> SaveItemAsync(DirectoryItem item, CancellationToken ct = default)
     {
@@ -75,13 +78,16 @@ public sealed class DirectoryWorkspaceService : IItemsDirectoryService, ICategor
     public Task<Result> DeactivateItemAsync(string itemId, CancellationToken ct = default) => SetActiveAsync(_items, itemId, false, "ТМЦ не найдена.", "directory_item_not_found", ct);
     public Task<Result<int>> DeleteInactiveItemsAsync(IReadOnlyList<string> itemIds, CancellationToken ct = default) => DeleteInactiveAsync(_items, itemIds, ct);
 
-    public Task<Result<IReadOnlyList<DirectoryCategory>>> GetCategoriesAsync(string? search, string? parentId, bool? isActive, int page, int pageSize, CancellationToken ct = default) =>
-        QueryAsync(_categories, page, pageSize, ct, category =>
+    public async Task<Result<IReadOnlyList<DirectoryCategory>>> GetCategoriesAsync(string? search, string? parentId, bool? isActive, int page, int pageSize, CancellationToken ct = default)
+    {
+        await EnsureLoadedAsync(ct);
+        return await QueryAsync(_categories, page, pageSize, ct, category =>
             (string.IsNullOrWhiteSpace(search) || category.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(parentId) || string.Equals(category.ParentId, parentId, StringComparison.OrdinalIgnoreCase)) &&
             (!isActive.HasValue || category.IsActive == isActive.Value),
             category => category.Name,
             Clone);
+    }
 
     public async Task<Result<DirectoryCategory>> SaveCategoryAsync(DirectoryCategory category, CancellationToken ct = default)
     {
@@ -118,13 +124,16 @@ public sealed class DirectoryWorkspaceService : IItemsDirectoryService, ICategor
     public Task<Result> DeactivateCategoryAsync(string categoryId, CancellationToken ct = default) => SetActiveAsync(_categories, categoryId, false, "Категория не найдена.", "directory_category_not_found", ct);
     public Task<Result<int>> DeleteInactiveCategoriesAsync(IReadOnlyList<string> categoryIds, CancellationToken ct = default) => DeleteInactiveAsync(_categories, categoryIds, ct);
 
-    public Task<Result<IReadOnlyList<DirectoryUnit>>> GetUnitsAsync(string? searchName, string? searchSymbol, bool? isActive, int page, int pageSize, CancellationToken ct = default) =>
-        QueryAsync(_units, page, pageSize, ct, unit =>
+    public async Task<Result<IReadOnlyList<DirectoryUnit>>> GetUnitsAsync(string? searchName, string? searchSymbol, bool? isActive, int page, int pageSize, CancellationToken ct = default)
+    {
+        await EnsureLoadedAsync(ct);
+        return await QueryAsync(_units, page, pageSize, ct, unit =>
             (string.IsNullOrWhiteSpace(searchName) || unit.Name.Contains(searchName, StringComparison.OrdinalIgnoreCase)) &&
             (string.IsNullOrWhiteSpace(searchSymbol) || (unit.Symbol ?? string.Empty).Contains(searchSymbol, StringComparison.OrdinalIgnoreCase)) &&
             (!isActive.HasValue || unit.IsActive == isActive.Value),
             unit => unit.Name,
             Clone);
+    }
 
     public async Task<Result<DirectoryUnit>> SaveUnitAsync(DirectoryUnit unit, CancellationToken ct = default)
     {

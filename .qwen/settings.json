@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(type *)",
+      "Bash(powershell *)",
+      "Bash(where *)",
+      "Bash(dir *)",
+      "Bash(echo *)",
+      "Bash(\\git\\cmd\\git.exe\\\")"
+    ]
+  },
+  "$version": 3
+}

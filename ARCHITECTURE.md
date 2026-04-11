@@ -6,6 +6,7 @@ Warehouse AI Workstation is a desktop application for AI-assisted warehouse anal
 It is not a web server. The repository contains a WPF client that:
 - manages settings and secrets locally
 - validates connectivity to external systems
+- documents and consumes SyncServer contracts for directory, operation, balance, and report workflows
 - prepares chat sessions, prompt context, model profile metadata, and attachment intake state
 - is designed to evolve into a tool-gated AI workstation
 
@@ -105,6 +106,9 @@ Responsibilities:
 
 Current clients:
 - `SyncDiagnosticsClient`
+- `AuthContextClient`
+- `CatalogReadClient`
+- `DeviceTokenValidator`
 - `OpenAiCompatibleDiagnosticsClient`
 
 ### Domain and shared models
@@ -163,15 +167,36 @@ Chat page
 - Local storage is not the source of truth for warehouse data.
 - Secrets are stored separately from settings.
 - External HTTP calls go only through integration clients.
+- SyncServer access should default to least privilege and read-mostly user roles.
 - Failures are expressed with `Result` / `Result<T>` rather than unhandled exceptions crossing layer boundaries.
 - Current chat implementation prepares context but does not send live model requests yet.
 
 ## External Integrations
 ### SyncServer
-Current diagnostics endpoints:
+Current typed-client coverage:
 - `GET /api/v1/health`
 - `GET /api/v1/ready`
 - `GET /api/v1/auth/context`
+- `GET /api/v1/catalog/read/*`
+- `GET /api/v1/catalog/units`
+- `GET /api/v1/catalog/sites`
+- `POST /api/v1/ping`
+
+Documented target workstation scope:
+- directories / catalog browse
+- operations
+- balances
+- reports
+
+Authorization posture:
+- prefer `observer` for AI and site-scoped users
+- use `storekeeper` only when a human actually needs operation drafting
+- keep `chief_storekeeper` and `root` outside routine workstation usage
+- keep device-token flows separate from user-token flows
+
+Reference docs:
+- `docs/SYNCSERVER_API_MAP.md`
+- `docs/WORKSTATION_AUTHORIZATION_RULES.md`
 
 ### AI provider
 Current diagnostics endpoint:

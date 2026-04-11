@@ -46,3 +46,8 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\bin\Debug
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\bin\Debug\net8.0-windows\WarehouseAIWorkstation.Infrastructure.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\bin\Debug\net8.0-windows\WarehouseAIWorkstation.Integrations.AI.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\bin\Debug\net8.0-windows\WarehouseAIWorkstation.Integrations.Sync.pdb
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\WarehouseAIWorkstation.Presentation.sourcelink.json
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Directory\DirectoryWorkspacePage.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Directory\DirectoryWorkspacePage.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Bootstrap\BootstrapWizardView.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Bootstrap\BootstrapWizardView.baml

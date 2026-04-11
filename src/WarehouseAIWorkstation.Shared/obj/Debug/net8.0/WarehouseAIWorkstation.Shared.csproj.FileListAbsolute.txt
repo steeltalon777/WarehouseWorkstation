@@ -9,3 +9,4 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Shared.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Shared.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Shared\obj\Debug\net8.0\WarehouseAIWorkstation.Shared.sourcelink.json

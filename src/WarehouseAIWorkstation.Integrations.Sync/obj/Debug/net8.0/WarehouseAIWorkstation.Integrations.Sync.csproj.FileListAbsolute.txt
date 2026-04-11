@@ -15,3 +15,4 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Integrations.Sync\obj\
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Integrations.Sync\obj\Debug\net8.0\refint\WarehouseAIWorkstation.Integrations.Sync.dll
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Integrations.Sync\obj\Debug\net8.0\WarehouseAIWorkstation.Integrations.Sync.pdb
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Integrations.Sync\obj\Debug\net8.0\ref\WarehouseAIWorkstation.Integrations.Sync.dll
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Integrations.Sync\obj\Debug\net8.0\WarehouseAIWorkstation.Integrations.Sync.sourcelink.json

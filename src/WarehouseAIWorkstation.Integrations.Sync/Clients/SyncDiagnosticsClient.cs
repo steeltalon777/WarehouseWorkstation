@@ -221,10 +221,14 @@ public sealed class SyncDiagnosticsClient : ISyncDiagnosticsClient
             StatusCode = statusCode,
             LatencyMs = latencyMs,
             Message = "Auth context received.",
-            Username = TryGetString(root, "username") ?? TryGetString(root, "userName"),
+            Username = TryGetNestedString(root, "user", "username", "userName", "login")
+                ?? TryGetString(root, "username")
+                ?? TryGetString(root, "userName"),
             Role = TryGetString(root, "role"),
-            IsRoot = TryGetBoolean(root, "isRoot"),
-            AllowedTools = TryGetArray(root, "allowedTools"),
+            IsRoot = TryGetBoolean(root, "is_root") ?? TryGetBoolean(root, "isRoot"),
+            AllowedTools = TryGetArray(root, "allowedTools")
+                ?? TryGetObject(root, "permissions_summary")
+                ?? TryGetObject(root, "permissionsSummary"),
             RawBody = body
         };
     }
@@ -248,6 +252,24 @@ public sealed class SyncDiagnosticsClient : ISyncDiagnosticsClient
             : null;
     }
 
+    private static string? TryGetNestedString(JsonElement root, string propertyName, params string[] nestedPropertyNames)
+    {
+        if (!root.TryGetProperty(propertyName, out var nestedObject) || nestedObject.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var nestedPropertyName in nestedPropertyNames)
+        {
+            if (nestedObject.TryGetProperty(nestedPropertyName, out var nestedValue) && nestedValue.ValueKind == JsonValueKind.String)
+            {
+                return nestedValue.GetString();
+            }
+        }
+
+        return null;
+    }
+
     private static string? TryGetArray(JsonElement root, string propertyName)
     {
         if (!root.TryGetProperty(propertyName, out var element) || element.ValueKind != JsonValueKind.Array)
@@ -265,5 +287,15 @@ public sealed class SyncDiagnosticsClient : ISyncDiagnosticsClient
         }
 
         return values.Count > 0 ? string.Join(", ", values) : null;
+    }
+
+    private static string? TryGetObject(JsonElement root, string propertyName)
+    {
+        if (!root.TryGetProperty(propertyName, out var element) || element.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        return element.GetRawText();
     }
 }
