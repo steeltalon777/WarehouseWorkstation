@@ -1,0 +1,15 @@
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\bin\Debug\net8.0\VerifyEndpoints.exe
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\bin\Debug\net8.0\VerifyEndpoints.deps.json
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\bin\Debug\net8.0\VerifyEndpoints.runtimeconfig.json
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\bin\Debug\net8.0\VerifyEndpoints.dll
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\bin\Debug\net8.0\VerifyEndpoints.pdb
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.GeneratedMSBuildEditorConfig.editorconfig
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.AssemblyInfoInputs.cache
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.AssemblyInfo.cs
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.csproj.CoreCompileInputs.cache
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.sourcelink.json
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.dll
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\refint\VerifyEndpoints.dll
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.pdb
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\VerifyEndpoints.genruntimeconfig.cache
+D:\PROG\WarehouseAIWorkstation\tests\VerifyEndpoints\obj\Debug\net8.0\ref\VerifyEndpoints.dll

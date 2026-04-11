@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using WarehouseAIWorkstation.Integrations.Sync.Models;
@@ -37,7 +38,8 @@ public sealed class BootstrapSyncClient : IBootstrapSyncClient
 
         try
         {
-            using var response = await httpClient.PostAsync(bootstrapUrl, content: null, ct);
+            using var content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json");
+            using var response = await httpClient.PostAsync(bootstrapUrl, content, ct);
             var rawBody = await response.Content.ReadAsStringAsync(ct);
 
             _logger.LogInformation(
