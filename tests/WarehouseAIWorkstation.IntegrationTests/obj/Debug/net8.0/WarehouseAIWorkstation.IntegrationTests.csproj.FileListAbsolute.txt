@@ -119,3 +119,4 @@ D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.IntegrationTests\bin
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.IntegrationTests\bin\Debug\net8.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.IntegrationTests\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
 D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.IntegrationTests\obj\Debug\net8.0\WarehouseAIWorkstation.IntegrationTests.sourcelink.json
+D:\PROG\WarehouseAIWorkstation\tests\WarehouseAIWorkstation.IntegrationTests\bin\Debug\net8.0\CommunityToolkit.Mvvm.dll

@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Settings.SyncSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <!-- Header -->
+            <Border Background="{StaticResource BrushBgPanel}" CornerRadius="4" Padding="16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Sync Settings" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrushFgMain}" />
+                    <TextBlock Text="{Binding GlobalStateText}" FontSize="14" Foreground="{StaticResource BrushFgMuted}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding RefreshStatusText}" FontSize="12" Foreground="{StaticResource BrushAccent}" Margin="0,4,0,0" />
+                    <Button Content="Refresh All" Command="{Binding RefreshAllCommand}" 
+                            IsEnabled="{Binding IsRefreshing, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
+                            Margin="0,8,0,0" Padding="16,6" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Bootstrap Snapshot -->
+            <GroupBox Header="Bootstrap Sync Snapshot" Margin="0,0,0,16">
+                <StackPanel Margin="8">
+                    <TextBlock Margin="0,2">
+                        <Run Text="Server Time: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.ServerTime}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2">
+                        <Run Text="Protocol: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.ProtocolVersion}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2">
+                        <Run Text="Device: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.DeviceContext}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2">
+                        <Run Text="Root Identity: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.RootIdentitySummary}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2">
+                        <Run Text="Last Sync: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.LastSyncTimestamp}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2">
+                        <Run Text="Status: " FontWeight="Bold" /><Run Text="{Binding BootstrapSummary.LastSyncStatus}" />
+                    </TextBlock>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- Dataset States -->
+            <GroupBox Header="Dataset States" Margin="0,0,0,16">
+                <DataGrid ItemsSource="{Binding Datasets}" AutoGenerateColumns="False" IsReadOnly="True"
+                          MaxHeight="400" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Dataset" Binding="{Binding Key}" Width="*" />
+                        <DataGridTextColumn Header="State" Binding="{Binding State}" Width="100" />
+                        <DataGridTextColumn Header="Last Attempt" Binding="{Binding LastAttempt}" Width="140" />
+                        <DataGridTextColumn Header="Last Success" Binding="{Binding LastSuccess}" Width="140" />
+                        <DataGridTextColumn Header="Last Error" Binding="{Binding LastError}" Width="200" />
+                        <DataGridTemplateColumn Header="Actions" Width="80">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Refresh" Padding="4,2" FontSize="10"
+                                            Command="{Binding DataContext.RefreshDatasetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

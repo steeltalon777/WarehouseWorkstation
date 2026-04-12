@@ -242,6 +242,16 @@ public sealed class JsonLocalUserStore : ILocalUserStore
         return Result.Success();
     }
 
+    public Task<Result<int>> MigrateFromJsonAsync(
+        IReadOnlyList<LocalUser> jsonUsers,
+        IReadOnlyList<LocalUserBinding> jsonBindings,
+        CancellationToken ct = default)
+    {
+        // JsonLocalUserStore IS the JSON store — nothing to migrate.
+        // This method exists for interface compatibility with SQLite migration path.
+        return Task.FromResult(Result<int>.Success(0));
+    }
+
     private async Task<Result<AppSettings>> LoadSettingsAsync(CancellationToken ct)
     {
         return await _settingsStore.LoadAsync(ct);

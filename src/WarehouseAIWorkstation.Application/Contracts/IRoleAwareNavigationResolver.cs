@@ -55,6 +55,12 @@ public sealed class RoleAwareNavigationResolver : IRoleAwareNavigationResolver
             AppPageKey.ToolLog => _aiVisibilityResolver.CanSeeAiFeatures(),
             AppPageKey.Diagnostics => role is "chief_storekeeper" or "storekeeper",
             AppPageKey.Settings => true,
+
+            // Stage 4: Root-only administration pages
+            AppPageKey.RootSync => true, // Already gated by session.IsRoot above
+            AppPageKey.RootAi => true,
+            AppPageKey.RootLocalUsers => true,
+            AppPageKey.RootLogsDiagnostics => true,
             _ => false
         };
     }

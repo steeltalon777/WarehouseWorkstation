@@ -12,6 +12,8 @@ public sealed class BatchProposal
 
     public IReadOnlyDictionary<string, string?> FieldUpdates { get; set; } = new Dictionary<string, string?>();
 
+    public IReadOnlyList<string> DraftRows { get; set; } = Array.Empty<string>();
+
     public IReadOnlyList<BatchPreviewRow> PreviewRows { get; set; } = Array.Empty<BatchPreviewRow>();
 
     public IReadOnlyList<string> Warnings { get; set; } = Array.Empty<string>();

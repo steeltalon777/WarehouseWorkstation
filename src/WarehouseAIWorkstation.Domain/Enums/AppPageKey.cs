@@ -10,5 +10,11 @@ public enum AppPageKey
     Recommendations,
     ToolLog,
     Diagnostics,
-    Settings
+    Settings,
+
+    // Stage 4: Root Administration
+    RootSync,
+    RootAi,
+    RootLocalUsers,
+    RootLogsDiagnostics
 }

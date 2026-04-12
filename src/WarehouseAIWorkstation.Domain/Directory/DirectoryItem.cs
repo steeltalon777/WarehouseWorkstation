@@ -8,6 +8,8 @@ public sealed class DirectoryItem
 
     public string? Sku { get; set; }
 
+    public string? Description { get; set; }
+
     public string? CategoryId { get; set; }
 
     public string? CategoryName { get; set; }
@@ -17,6 +19,8 @@ public sealed class DirectoryItem
     public string? UnitName { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public bool IsDeleted { get; set; }
 
     public IReadOnlyList<string> AiFlags { get; set; } = Array.Empty<string>();
 }

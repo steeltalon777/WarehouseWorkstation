@@ -55,3 +55,9 @@ D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Login\LoginView.baml
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\LocalUserManagementView.g.cs
 D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\LocalUserManagementView.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\AiSettingsView.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\LogsDiagnosticsView.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\SyncSettingsView.baml
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\AiSettingsView.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\LogsDiagnosticsView.g.cs
+D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\Views\Settings\SyncSettingsView.g.cs

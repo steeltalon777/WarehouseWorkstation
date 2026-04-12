@@ -12,5 +12,7 @@ public sealed class DirectoryUnit
 
     public bool IsActive { get; set; } = true;
 
+    public bool IsDeleted { get; set; }
+
     public IReadOnlyList<string> AiFlags { get; set; } = Array.Empty<string>();
 }

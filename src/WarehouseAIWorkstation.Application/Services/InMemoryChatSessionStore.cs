@@ -125,4 +125,49 @@ public sealed class InMemoryChatSessionStore : IChatSessionStore
             _sync.Release();
         }
     }
+
+    public async Task<bool> UpdateAsync(ChatSession session, CancellationToken cancellationToken = default)
+    {
+        await _sync.WaitAsync(cancellationToken);
+        try
+        {
+            var index = _sessions.FindIndex(s => s.Id == session.Id);
+            if (index < 0) return false;
+            _sessions[index] = session;
+            return true;
+        }
+        finally
+        {
+            _sync.Release();
+        }
+    }
+
+    public async Task<bool> DeleteAsync(Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        await _sync.WaitAsync(cancellationToken);
+        try
+        {
+            var removed = _sessions.RemoveAll(s => s.Id == sessionId);
+            _messages.RemoveAll(m => m.SessionId == sessionId);
+            _attachments.RemoveAll(a => a.SessionId == sessionId);
+            return removed > 0;
+        }
+        finally
+        {
+            _sync.Release();
+        }
+    }
+
+    public async Task<bool> HasDataAsync(CancellationToken cancellationToken = default)
+    {
+        await _sync.WaitAsync(cancellationToken);
+        try
+        {
+            return _sessions.Count > 0;
+        }
+        finally
+        {
+            _sync.Release();
+        }
+    }
 }

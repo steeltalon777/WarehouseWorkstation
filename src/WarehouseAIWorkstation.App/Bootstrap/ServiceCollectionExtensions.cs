@@ -4,11 +4,15 @@ using Serilog;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Bootstrap;
+using WarehouseAIWorkstation.Domain.Contracts;
 using WarehouseAIWorkstation.Domain.Settings;
+using WarehouseAIWorkstation.Domain.Storage;
 using WarehouseAIWorkstation.Domain.Users;
 using WarehouseAIWorkstation.Infrastructure.Bootstrap;
 using WarehouseAIWorkstation.Infrastructure.Secrets;
 using WarehouseAIWorkstation.Infrastructure.Settings;
+using WarehouseAIWorkstation.Infrastructure.Storage;
+using WarehouseAIWorkstation.Infrastructure.Storage.Repositories;
 using WarehouseAIWorkstation.Integrations.AI.Clients;
 using WarehouseAIWorkstation.Integrations.Sync.Clients;
 using WarehouseAIWorkstation.Infrastructure.Security;
@@ -56,6 +60,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IUnitsDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
         services.AddSingleton<IBatchDirectoryService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
         services.AddSingleton<IRecommendationService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
+        services.AddSingleton<IDirectoryWorkspaceSyncService>(provider => provider.GetRequiredService<DirectoryWorkspaceService>());
         services.AddSingleton<IConversationRequestBuilder, ConversationRequestBuilder>();
         services.AddSingleton<IToolRegistry, ToolRegistry>();
         services.AddSingleton<IToolExecutor, ToolExecutor>();
@@ -67,19 +72,48 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAttachmentContextBuilder, AttachmentContextBuilder>();
         services.AddSingleton<IModelProfileService, ModelProfileService>();
         services.AddSingleton<IPromptContextBuilder, PromptContextBuilder>();
-        services.AddSingleton<IChatSessionStore, InMemoryChatSessionStore>();
+        services.AddSingleton<IChatSessionStore, SqliteChatSessionStore>();
         services.AddSingleton<IToolExecutionHistoryService, InMemoryToolExecutionHistoryService>();
-        services.AddHttpClient<IBootstrapSyncClient, BootstrapSyncClient>(client =>
-        {
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
+
+        // Stage 4: SQLite Persistent Cache + Sync Foundation
+        services.AddSingleton<ISqliteDatabaseFactory, SqliteDatabaseFactory>();
+        services.AddSingleton<IStorageDiagnostics, SqliteStorageEngine>();
+        services.AddSingleton<IMigrationRunner>(sp => sp.GetRequiredService<SqliteStorageEngine>());
+
+        // Migrations
+        services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.InitialSchemaMigration>();
+        services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.DirectoryWorkspaceSchemaMigration>();
+
+        // Repositories
+        services.AddSingleton<ISyncMetadataRepository, SqliteSyncMetadataRepository>();
+        services.AddSingleton<IBootstrapSnapshotRepository, SqliteBootstrapSnapshotRepository>();
+        services.AddSingleton<IToolLogRepository, SqliteToolLogRepository>();
+        services.AddSingleton<IRecommendationRepository, SqliteRecommendationRepository>();
+        services.AddSingleton<IDirectoryWorkspaceRepository, SqliteDirectoryWorkspaceRepository>();
+        services.AddSingleton<IRequestDraftRepository, SqliteRequestDraftRepository>();
+        services.AddSingleton<IAttachmentMetadataRepository, SqliteAttachmentMetadataRepository>();
+        services.AddSingleton<IOperationHistoryRepository, SqliteOperationHistoryRepository>();
+        services.AddSingleton<IDirectoryRepository, SqliteDirectoryRepository>();
+        services.AddSingleton<ISiteRepository, SqliteSiteRepository>();
+        services.AddSingleton<IBalanceRepository, SqliteBalanceRepository>();
+        services.AddSingleton<ILocalUserStore, SqliteLocalUserStore>();
+
+        // Sync & Refresh Services
+        services.AddSingleton<ISyncStateService, SyncStateService>();
+        services.AddSingleton<IRefreshOrchestrator, RefreshOrchestrator>();
+        services.AddSingleton<IBootstrapSnapshotService, BootstrapSnapshotService>();
+        services.AddSingleton<IDiagnosticsExportService, DiagnosticsExportService>();
+
+        // BootstrapSyncClient uses IHttpClientFactory (not HttpClient directly)
+        services.AddHttpClient("bootstrap", client => { client.Timeout = TimeSpan.FromSeconds(30); });
+        services.AddSingleton<IBootstrapSyncClient, BootstrapSyncClient>();
         services.AddSingleton<IRootEligibilityResolver, RootEligibilityResolver>();
         services.AddSingleton<IBootstrapOrchestrationService, BootstrapOrchestrationService>();
         services.AddSingleton<IStartupFlowResolver, StartupFlowResolver>();
         services.AddSingleton<IBootstrapWizardLauncher, BootstrapWizardLauncher>();
 
         // Stage 3: Local Users + Login + Role-Aware Shell
-        services.AddSingleton<ILocalUserStore, JsonLocalUserStore>();
+        // ILocalUserStore registered above as SqliteLocalUserStore (Stage 4)
         services.AddSingleton<Domain.Users.IPasswordHashService, PasswordHashService>();
         services.AddSingleton<ICurrentSessionService, CurrentSessionService>();
         services.AddSingleton<IAiVisibilityResolver, AiVisibilityResolver>();
@@ -115,6 +149,11 @@ public static class ServiceCollectionExtensions
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        services.AddHttpClient<ICatalogAdminClient, CatalogAdminClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         services.AddHttpClient<IAiProviderDiagnosticsClient, OpenAiCompatibleDiagnosticsClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
@@ -144,6 +183,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ToolLogPageViewModel>();
         services.AddSingleton<DiagnosticsPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
+
+        // Stage 4: Root Administration ViewModels
+        services.AddSingleton<SyncSettingsViewModel>();
+        services.AddSingleton<AiSettingsViewModel>();
+        services.AddSingleton<LogsDiagnosticsViewModel>();
+
         services.AddTransient<BootstrapWizardViewModel>();
 
         services.AddNavigation();

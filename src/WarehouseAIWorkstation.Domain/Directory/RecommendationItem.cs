@@ -1,28 +1,42 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace WarehouseAIWorkstation.Domain.Directory;
 
-public sealed class RecommendationItem
+public sealed partial class RecommendationItem : ObservableObject
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    [ObservableProperty]
+    private string _id = Guid.NewGuid().ToString("N");
 
-    public string ProblemType { get; set; } = string.Empty;
+    [ObservableProperty]
+    private string _problemType = string.Empty;
 
-    public DirectoryEntityType EntityType { get; set; }
+    [ObservableProperty]
+    private DirectoryEntityType _entityType;
 
-    public IReadOnlyList<string> CandidateEntityIds { get; set; } = Array.Empty<string>();
+    [ObservableProperty]
+    private IReadOnlyList<string> _candidateEntityIds = Array.Empty<string>();
 
-    public string Title { get; set; } = string.Empty;
+    [ObservableProperty]
+    private string _title = string.Empty;
 
-    public string Summary { get; set; } = string.Empty;
+    [ObservableProperty]
+    private string _summary = string.Empty;
 
-    public string Reason { get; set; } = string.Empty;
+    [ObservableProperty]
+    private string _reason = string.Empty;
 
-    public string Confidence { get; set; } = "medium";
+    [ObservableProperty]
+    private string _confidence = "medium";
 
-    public string RecommendedAction { get; set; } = string.Empty;
+    [ObservableProperty]
+    private string _recommendedAction = string.Empty;
 
-    public IReadOnlyList<string> ManualActionsAvailable { get; set; } = Array.Empty<string>();
+    [ObservableProperty]
+    private IReadOnlyList<string> _manualActionsAvailable = Array.Empty<string>();
 
-    public bool CanAddToBatch { get; set; } = true;
+    [ObservableProperty]
+    private bool _canAddToBatch = true;
 
-    public RecommendationStatus Status { get; set; } = RecommendationStatus.New;
+    [ObservableProperty]
+    private RecommendationStatus _status = RecommendationStatus.New;
 }

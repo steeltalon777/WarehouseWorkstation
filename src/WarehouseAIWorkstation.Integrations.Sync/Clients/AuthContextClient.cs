@@ -72,33 +72,42 @@ public sealed class AuthContextClient : IAuthContextClient
     {
         using var document = JsonDocument.Parse(body);
         var root = document.RootElement;
+        var availableSites = GetSites(root);
 
         return new AuthContextResponse
         {
             Username = TryGetNestedString(root, "user", "username", "userName", "login") ?? GetString(root, "username", "userName", "login"),
             Role = GetString(root, "role"),
             IsRoot = GetBool(root, "is_root", "isRoot"),
+            DefaultSiteId = TryGetNestedString(root, "default_site", "id", "site_id")
+                ?? TryGetNestedString(root, "defaultSite", "id", "site_id"),
             DefaultSiteName = TryGetNestedString(root, "default_site", "name")
                 ?? TryGetNestedString(root, "defaultSite", "name")
                 ?? GetString(root, "default_site_name", "defaultSiteName"),
-            AvailableSiteNames = GetSiteNames(root)
+            AvailableSites = availableSites,
+            AvailableSiteNames = availableSites.Select(site => site.Name).Where(name => !string.IsNullOrWhiteSpace(name)).ToArray()
         };
     }
 
-    private static IReadOnlyList<string> GetSiteNames(JsonElement root)
+    private static IReadOnlyList<AuthContextSiteResponse> GetSites(JsonElement root)
     {
         if (TryGetArray(root, "available_sites", out var sites)
             || TryGetArray(root, "sites", out sites)
             || TryGetArray(root, "availableSites", out sites))
         {
             return sites.EnumerateArray()
-                .Select(site => TryGetNestedString(site, "site", "name", "title") ?? GetString(site, "name", "title"))
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Cast<string>()
+                .Select(site => new AuthContextSiteResponse
+                {
+                    Id = TryGetNestedString(site, "site", "id", "site_id")
+                        ?? GetString(site, "id", "site_id"),
+                    Name = TryGetNestedString(site, "site", "name", "title")
+                        ?? GetString(site, "name", "title")
+                })
+                .Where(site => !string.IsNullOrWhiteSpace(site.Name))
                 .ToArray();
         }
 
-        return Array.Empty<string>();
+        return Array.Empty<AuthContextSiteResponse>();
     }
 
     private static bool TryGetArray(JsonElement root, string propertyName, out JsonElement value)

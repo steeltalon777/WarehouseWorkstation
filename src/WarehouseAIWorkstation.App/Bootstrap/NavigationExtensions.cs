@@ -29,7 +29,13 @@ public static class NavigationExtensions
                 [AppPageKey.Recommendations] = provider.GetRequiredService<RecommendationsPageViewModel>(),
                 [AppPageKey.ToolLog] = provider.GetRequiredService<ToolLogPageViewModel>(),
                 [AppPageKey.Diagnostics] = provider.GetRequiredService<DiagnosticsPageViewModel>(),
-                [AppPageKey.Settings] = provider.GetRequiredService<SettingsPageViewModel>()
+                [AppPageKey.Settings] = provider.GetRequiredService<SettingsPageViewModel>(),
+
+                // Stage 4: Root Administration
+                [AppPageKey.RootSync] = provider.GetRequiredService<SyncSettingsViewModel>(),
+                [AppPageKey.RootAi] = provider.GetRequiredService<AiSettingsViewModel>(),
+                [AppPageKey.RootLocalUsers] = provider.GetRequiredService<LocalUserManagementViewModel>(),
+                [AppPageKey.RootLogsDiagnostics] = provider.GetRequiredService<LogsDiagnosticsViewModel>()
             };
         });
 

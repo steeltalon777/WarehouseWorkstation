@@ -6,7 +6,10 @@
       "Bash(where *)",
       "Bash(dir *)",
       "Bash(echo *)",
-      "Bash(\\git\\cmd\\git.exe\\\")"
+      "Bash(\\git\\cmd\\git.exe\\\")",
+      "Bash(dotnet *)",
+      "Bash(\"c:\\program files\\dotnet\\dotnet.exe\" *)",
+      "Bash(c:\\windows\\system32\\windowspowershell\\v1.0\\powershell.exe *)"
     ]
   },
   "$version": 3

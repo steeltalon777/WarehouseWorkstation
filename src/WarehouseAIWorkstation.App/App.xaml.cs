@@ -7,6 +7,7 @@ using Serilog;
 using WarehouseAIWorkstation.App.Bootstrap;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Models;
+using WarehouseAIWorkstation.Domain.Storage;
 
 namespace WarehouseAIWorkstation.App;
 
@@ -34,6 +35,24 @@ public partial class App : System.Windows.Application
 
             _logger.LogInformation("Starting application host");
             await _host.StartAsync();
+
+            // Run database migrations before any database access
+            _logger.LogInformation("Running database migrations");
+            var migrationRunner = _host.Services.GetRequiredService<IMigrationRunner>();
+            var migrationResult = await migrationRunner.RunMigrationsAsync();
+            if (!migrationResult.Success)
+            {
+                _logger.LogError("Database migration failed: {Error}. Application cannot continue.", migrationResult.ErrorMessage);
+                MessageBox.Show(
+                    $"Ошибка инициализации базы данных:\n{migrationResult.ErrorMessage}\n\nПриложение не может продолжить работу.",
+                    "Ошибка базы данных",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                Shutdown(1);
+                return;
+            }
+
+            _logger.LogInformation("Database migrations completed. Schema version: {Version}", migrationResult.AppliedVersion);
 
             var startupTarget = await _host.Services.GetRequiredService<IStartupFlowResolver>().ResolveAsync();
 

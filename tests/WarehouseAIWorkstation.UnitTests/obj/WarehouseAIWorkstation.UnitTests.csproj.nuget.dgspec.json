@@ -130,6 +130,12 @@
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
+          "dependencies": {
+            "CommunityToolkit.Mvvm": {
+              "target": "Package",
+              "version": "[8.2.1, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -196,6 +202,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
+            "Dapper": {
+              "target": "Package",
+              "version": "[2.1.35, )"
+            },
+            "Microsoft.Data.Sqlite": {
+              "target": "Package",
+              "version": "[8.0.0, )"
+            },
             "Microsoft.Extensions.Logging.Abstractions": {
               "target": "Package",
               "version": "[8.0.2, )"
@@ -379,6 +393,84 @@
         }
       }
     },
+    "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\WarehouseAIWorkstation.Presentation.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\WarehouseAIWorkstation.Presentation.csproj",
+        "projectName": "WarehouseAIWorkstation.Presentation",
+        "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\WarehouseAIWorkstation.Presentation.csproj",
+        "packagesPath": "C:\\Users\\steel\\.nuget\\packages\\",
+        "outputPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0-windows"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0-windows7.0": {
+            "targetAlias": "net8.0-windows",
+            "projectReferences": {
+              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Application\\WarehouseAIWorkstation.Application.csproj": {
+                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Application\\WarehouseAIWorkstation.Application.csproj"
+              },
+              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj": {
+                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0-windows7.0": {
+          "targetAlias": "net8.0-windows",
+          "dependencies": {
+            "CommunityToolkit.Mvvm": {
+              "target": "Package",
+              "version": "[8.2.2, )"
+            },
+            "Microsoft.Extensions.Logging.Abstractions": {
+              "target": "Package",
+              "version": "[8.0.2, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            },
+            "Microsoft.WindowsDesktop.App.WPF": {
+              "privateAssets": "none"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.419/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
     "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
       "version": "1.0.0",
       "restore": {
@@ -450,14 +542,14 @@
           "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
-          "net8.0"
+          "net8.0-windows"
         ],
         "sources": {
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net8.0": {
-            "targetAlias": "net8.0",
+          "net8.0-windows7.0": {
+            "targetAlias": "net8.0-windows",
             "projectReferences": {
               "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Application\\WarehouseAIWorkstation.Application.csproj": {
                 "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Application\\WarehouseAIWorkstation.Application.csproj"
@@ -473,6 +565,9 @@
               },
               "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Integrations.Sync\\WarehouseAIWorkstation.Integrations.Sync.csproj": {
                 "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Integrations.Sync\\WarehouseAIWorkstation.Integrations.Sync.csproj"
+              },
+              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\WarehouseAIWorkstation.Presentation.csproj": {
+                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Presentation\\WarehouseAIWorkstation.Presentation.csproj"
               }
             }
           }
@@ -492,8 +587,8 @@
         }
       },
       "frameworks": {
-        "net8.0": {
-          "targetAlias": "net8.0",
+        "net8.0-windows7.0": {
+          "targetAlias": "net8.0-windows",
           "dependencies": {
             "Microsoft.NET.Test.Sdk": {
               "target": "Package",

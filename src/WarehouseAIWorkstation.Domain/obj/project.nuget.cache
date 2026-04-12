@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "8Gxh/JJfrFA=",
+  "dgSpecHash": "+Hp0pWUkKFo=",
   "success": true,
   "projectFilePath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\steel\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512"
+  ],
   "logs": []
 }

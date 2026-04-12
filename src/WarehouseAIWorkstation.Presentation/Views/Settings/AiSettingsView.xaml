@@ -1,0 +1,52 @@
+﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Settings.AiSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <!-- Header -->
+            <Border Background="{StaticResource BrushBgPanel}" CornerRadius="4" Padding="16" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="AI Settings" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrushFgMain}" />
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="16,0,0,0" Padding="12,4" />
+                </StackPanel>
+            </Border>
+
+            <!-- AI Config Summary -->
+            <GroupBox Header="AI Configuration" Margin="0,0,0,16">
+                <TextBlock Text="{Binding AiConfigSummary}" Margin="8" TextWrapping="Wrap" />
+            </GroupBox>
+
+            <!-- Available Models -->
+            <GroupBox Header="Available Models" Margin="0,0,0,16">
+                <TextBlock Text="{Binding AvailableModelsText}" Margin="8" TextWrapping="Wrap" />
+            </GroupBox>
+
+            <!-- Recommendations Cache -->
+            <GroupBox Header="Recommendations Cache" Margin="0,0,0,16">
+                <StackPanel Margin="8">
+                    <TextBlock>
+                        <Run Text="Total: " FontWeight="Bold" /><Run Text="{Binding TotalRecommendations}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding RecommendationsCacheStatus}" Margin="0,4,0,0" />
+                </StackPanel>
+            </GroupBox>
+
+            <!-- AI Sessions -->
+            <GroupBox Header="AI Sessions (Recent 50)" Margin="0,0,0,16">
+                <DataGrid ItemsSource="{Binding Sessions}" AutoGenerateColumns="False" IsReadOnly="True"
+                          MaxHeight="400" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80" />
+                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*" />
+                        <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" Width="100" />
+                        <DataGridTextColumn Header="Last Activity" Binding="{Binding LastActivity}" Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

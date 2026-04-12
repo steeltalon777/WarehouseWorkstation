@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "HmPgfxY/yk4=",
+  "dgSpecHash": "SkrUO3J9wSw=",
   "success": true,
   "projectFilePath": "D:\\PROG\\WarehouseAIWorkstation\\tests\\WarehouseAIWorkstation.IntegrationTests\\WarehouseAIWorkstation.IntegrationTests.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\steel\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\microsoft.codecoverage\\17.11.1\\microsoft.codecoverage.17.11.1.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\microsoft.extensions.configuration\\8.0.0\\microsoft.extensions.configuration.8.0.0.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\microsoft.extensions.configuration.abstractions\\8.0.0\\microsoft.extensions.configuration.abstractions.8.0.0.nupkg.sha512",
