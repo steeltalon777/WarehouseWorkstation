@@ -1,3 +1,4 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WarehouseAIWorkstation.Domain.Enums;
 
@@ -5,6 +6,9 @@ namespace WarehouseAIWorkstation.Presentation.ViewModels.Directory;
 
 public sealed partial class DirectoryWorkspaceViewModel : PageViewModelBase
 {
+    private readonly SemaphoreSlim _loadGate = new(1, 1);
+    private bool _initialized;
+
     public DirectoryWorkspaceViewModel(
         ItemsPageViewModel itemsPage,
         CategoriesPageViewModel categoriesPage,
@@ -19,9 +23,13 @@ public sealed partial class DirectoryWorkspaceViewModel : PageViewModelBase
         TreePage = treePage;
         BatchPage = batchPage;
         RecommendationsPage = recommendationsPage;
-        State = PageState.Data;
-        _ = InitializeAsync();
+        BatchPage.AfterApplyAsync = ReloadFromCacheAsync;
+        State = PageState.Loading;
+        StatusMessage = "Directory workspace ready. Press Refresh All to load data.";
     }
+
+    [ObservableProperty]
+    private string _statusMessage = string.Empty;
 
     public ItemsPageViewModel ItemsPage { get; }
     public CategoriesPageViewModel CategoriesPage { get; }
@@ -32,11 +40,13 @@ public sealed partial class DirectoryWorkspaceViewModel : PageViewModelBase
 
     public async Task InitializeAsync()
     {
-        await ItemsPage.LoadAsync();
-        await CategoriesPage.LoadAsync();
-        await UnitsPage.LoadAsync();
-        await TreePage.LoadAsync();
-        SyncBatchSelection();
+        if (_initialized)
+        {
+            return;
+        }
+
+        await ReloadWorkspaceAsync(refreshServer: false);
+        _initialized = true;
     }
 
     public void SyncBatchSelection()
@@ -50,8 +60,61 @@ public sealed partial class DirectoryWorkspaceViewModel : PageViewModelBase
     }
 
     [RelayCommand]
-    private void SyncSelection()
+    private void SyncSelection() => SyncBatchSelection();
+
+    [RelayCommand]
+    private Task RefreshAllAsync() => ReloadWorkspaceAsync(refreshServer: true);
+
+    private Task ReloadFromCacheAsync() => ReloadWorkspaceAsync(refreshServer: false);
+
+    private async Task ReloadWorkspaceAsync(bool refreshServer, CancellationToken ct = default)
     {
-        SyncBatchSelection();
+        await _loadGate.WaitAsync(ct);
+        try
+        {
+            State = PageState.Loading;
+            ErrorText = string.Empty;
+            StatusMessage = refreshServer ? "Refreshing from server..." : "Loading from cache...";
+
+            await ItemsPage.LoadAsync(refreshServer, ct);
+            await CategoriesPage.LoadAsync(false, ct);
+            await UnitsPage.LoadAsync(false, ct);
+            await TreePage.LoadAsync(false, ct);
+            await RecommendationsPage.LoadAsync(ct);
+            SyncBatchSelection();
+
+            ErrorText = string.Join(
+                Environment.NewLine,
+                new[]
+                {
+                    ItemsPage.ErrorText,
+                    CategoriesPage.ErrorText,
+                    UnitsPage.ErrorText,
+                    TreePage.ErrorText,
+                    RecommendationsPage.ErrorText
+                }
+                .Where(static value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+
+            if (string.IsNullOrEmpty(ErrorText))
+            {
+                StatusMessage = refreshServer ? "Refreshed successfully" : "Loaded from cache";
+            }
+            else
+            {
+                StatusMessage = "Loaded with errors";
+            }
+            State = PageState.Data;
+        }
+        catch (Exception ex)
+        {
+            ErrorText = $"Reload failed: {ex.Message}";
+            StatusMessage = "Reload failed";
+            State = PageState.Error;
+        }
+        finally
+        {
+            _loadGate.Release();
+        }
     }
 }

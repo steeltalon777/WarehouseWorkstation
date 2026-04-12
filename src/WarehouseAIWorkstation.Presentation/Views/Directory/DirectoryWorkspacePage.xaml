@@ -10,8 +10,13 @@
 
         <Border Grid.Row="0" Background="{StaticResource BrushBgPanelAlt}" Padding="12" CornerRadius="8" Margin="0,0,0,8">
             <StackPanel>
-                <TextBlock Text="{x:Static resources:UiStrings.Directory_Title}" FontSize="24" FontWeight="Bold" />
+                <WrapPanel>
+                    <TextBlock Text="{x:Static resources:UiStrings.Directory_Title}" FontSize="24" FontWeight="Bold" />
+                    <Button Content="{x:Static resources:UiStrings.Directory_RefreshAll}" Command="{Binding RefreshAllCommand}" Margin="12,0,0,0" />
+                </WrapPanel>
                 <TextBlock Text="{x:Static resources:UiStrings.Directory_Subtitle}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding ErrorText}" Foreground="{StaticResource BrushError}" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 
@@ -26,6 +31,10 @@
                         <TextBox Width="220" Text="{Binding ItemsPage.SearchName, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBox Width="160" Text="{Binding ItemsPage.SearchSku, UpdateSourceTrigger=PropertyChanged}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_Refresh}" Command="{Binding ItemsPage.RefreshCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_New}" Command="{Binding ItemsPage.NewItemCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Save}" Command="{Binding ItemsPage.SaveSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Deactivate}" Command="{Binding ItemsPage.DeactivateSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_DeleteInactive}" Command="{Binding ItemsPage.DeleteInactiveSelectedCommand}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_SyncToBatch}" Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.SyncSelectionCommand}" />
                     </WrapPanel>
                     <Grid Grid.Row="1">
@@ -44,12 +53,20 @@
                             </DataGrid.Columns>
                         </DataGrid>
                         <GroupBox Grid.Column="1" Header="{x:Static resources:UiStrings.Directory_ItemDetails}">
-                            <StackPanel DataContext="{Binding ItemsPage.SelectedRow}">
-                                <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" />
-                                <TextBlock Text="{Binding Sku, StringFormat={x:Static resources:UiStrings.Directory_SkuPrefix}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding CategoryName, StringFormat={x:Static resources:UiStrings.Directory_CategoryPrefix}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding UnitName, StringFormat={x:Static resources:UiStrings.Directory_UnitPrefix}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding AiFlagsDisplay, StringFormat={x:Static resources:UiStrings.Directory_AiPrefix}}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            <StackPanel DataContext="{Binding ItemsPage.SelectedRow}" Margin="8">
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Name}" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Sku}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding Sku, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Description}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" Height="60" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Category}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding CategoryName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Unit}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding UnitName, UpdateSourceTrigger=PropertyChanged}" />
+                                <CheckBox Content="{x:Static resources:UiStrings.Directory_Col_Active}" IsChecked="{Binding IsActive}" Margin="0,8,0,0" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_AiFlags}" FontWeight="SemiBold" Margin="0,8,0,2" Foreground="{StaticResource BrushTextSecondary}" />
+                                <TextBlock Text="{Binding AiFlagsDisplay}" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" FontStyle="Italic" />
                             </StackPanel>
                         </GroupBox>
                     </Grid>
@@ -65,6 +82,10 @@
                     <WrapPanel Grid.Row="0" Margin="0,0,0,8">
                         <TextBox Width="240" Text="{Binding CategoriesPage.Search, UpdateSourceTrigger=PropertyChanged}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_Refresh}" Command="{Binding CategoriesPage.RefreshCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_New}" Command="{Binding CategoriesPage.NewCategoryCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Save}" Command="{Binding CategoriesPage.SaveSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Deactivate}" Command="{Binding CategoriesPage.DeactivateSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_DeleteInactive}" Command="{Binding CategoriesPage.DeleteInactiveSelectedCommand}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_SyncToBatch}" Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.SyncSelectionCommand}" />
                     </WrapPanel>
                     <Grid Grid.Row="1">
@@ -81,10 +102,18 @@
                             </DataGrid.Columns>
                         </DataGrid>
                         <GroupBox Grid.Column="1" Header="{x:Static resources:UiStrings.Directory_CategoryDetails}">
-                            <StackPanel DataContext="{Binding CategoriesPage.SelectedRow}">
-                                <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" />
-                                <TextBlock Text="{Binding ParentName, StringFormat={x:Static resources:UiStrings.Directory_Parent}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding AiFlagsDisplay, StringFormat={x:Static resources:UiStrings.Directory_AiPrefix}}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            <StackPanel DataContext="{Binding CategoriesPage.SelectedRow}" Margin="8">
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Name}" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Code}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Parent}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding ParentName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Sort}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding SortOrder, UpdateSourceTrigger=PropertyChanged}" />
+                                <CheckBox Content="{x:Static resources:UiStrings.Directory_Col_Active}" IsChecked="{Binding IsActive}" Margin="0,8,0,0" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_AiFlags}" FontWeight="SemiBold" Margin="0,8,0,2" Foreground="{StaticResource BrushTextSecondary}" />
+                                <TextBlock Text="{Binding AiFlagsDisplay}" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" FontStyle="Italic" />
                             </StackPanel>
                         </GroupBox>
                     </Grid>
@@ -101,6 +130,10 @@
                         <TextBox Width="200" Text="{Binding UnitsPage.SearchName, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBox Width="120" Text="{Binding UnitsPage.SearchSymbol, UpdateSourceTrigger=PropertyChanged}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_Refresh}" Command="{Binding UnitsPage.RefreshCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_New}" Command="{Binding UnitsPage.NewUnitCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Save}" Command="{Binding UnitsPage.SaveSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_Deactivate}" Command="{Binding UnitsPage.DeactivateSelectedCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_DeleteInactive}" Command="{Binding UnitsPage.DeleteInactiveSelectedCommand}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_SyncToBatch}" Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.SyncSelectionCommand}" />
                     </WrapPanel>
                     <Grid Grid.Row="1">
@@ -118,11 +151,16 @@
                             </DataGrid.Columns>
                         </DataGrid>
                         <GroupBox Grid.Column="1" Header="{x:Static resources:UiStrings.Directory_UnitDetails}">
-                            <StackPanel DataContext="{Binding UnitsPage.SelectedRow}">
-                                <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" />
-                                <TextBlock Text="{Binding Symbol, StringFormat={x:Static resources:UiStrings.Directory_SymbolPrefix}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding SortOrder, StringFormat={x:Static resources:UiStrings.Directory_SortPrefix}}" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding AiFlagsDisplay, StringFormat={x:Static resources:UiStrings.Directory_AiPrefix}}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                            <StackPanel DataContext="{Binding UnitsPage.SelectedRow}" Margin="8">
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Name}" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Symbol}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding Symbol, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_Sort}" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBox Text="{Binding SortOrder, UpdateSourceTrigger=PropertyChanged}" />
+                                <CheckBox Content="{x:Static resources:UiStrings.Directory_Col_Active}" IsChecked="{Binding IsActive}" Margin="0,8,0,0" />
+                                <TextBlock Text="{x:Static resources:UiStrings.Directory_Col_AiFlags}" FontWeight="SemiBold" Margin="0,8,0,2" Foreground="{StaticResource BrushTextSecondary}" />
+                                <TextBlock Text="{Binding AiFlagsDisplay}" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" FontStyle="Italic" />
                             </StackPanel>
                         </GroupBox>
                     </Grid>
@@ -141,10 +179,14 @@
                     </WrapPanel>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding TreePage.Nodes}" AutoGenerateColumns="False">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Binding="{Binding Title}" Header="{x:Static resources:UiStrings.Directory_Col_Node}" Width="*" />
+                            <DataGridTextColumn Binding="{Binding TitleDisplay}" Header="{x:Static resources:UiStrings.Directory_Col_Node}" Width="*" />
                             <DataGridTextColumn Binding="{Binding Type}" Header="{x:Static resources:UiStrings.Directory_Col_Type}" Width="120" />
-                            <DataGridTextColumn Binding="{Binding ItemCount}" Header="{x:Static resources:UiStrings.Directory_Col_Items}" Width="100" />
+                            <DataGridTextColumn Binding="{Binding ChildItemCount}" Header="{x:Static resources:UiStrings.Directory_Col_Items}" Width="100" />
+                            <DataGridTextColumn Binding="{Binding ChildCategoryCount}" Header="{x:Static resources:UiStrings.Directory_Col_ChildCategories}" Width="100" />
+                            <DataGridTextColumn Binding="{Binding Code}" Header="{x:Static resources:UiStrings.Directory_Col_Code}" Width="120" />
+                            <DataGridTextColumn Binding="{Binding Detail}" Header="{x:Static resources:UiStrings.Directory_Col_Detail}" Width="180" />
                             <DataGridTextColumn Binding="{Binding FlagsDisplay}" Header="{x:Static resources:UiStrings.Directory_Col_AiFlags}" Width="220" />
+                            <DataGridTextColumn Binding="{Binding IsActive}" Header="{x:Static resources:UiStrings.Directory_Col_Active}" Width="80" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
@@ -157,6 +199,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                        <ComboBox Width="140" ItemsSource="{Binding BatchPage.AvailableEntityTypes}" SelectedItem="{Binding BatchPage.SelectedEntityType}" />
                         <ComboBox Width="180" ItemsSource="{Binding BatchPage.AvailableActions}" SelectedItem="{Binding BatchPage.SelectedAction}" />
                         <TextBox Width="140" Text="{Binding BatchPage.FieldName, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBox Width="180" Text="{Binding BatchPage.FieldValue, UpdateSourceTrigger=PropertyChanged}" />
@@ -164,6 +207,12 @@
                         <Button Content="{x:Static resources:UiStrings.Directory_Batch_Apply}" Command="{Binding BatchPage.ApplyCommand}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_Batch_Clear}" Command="{Binding BatchPage.ClearSelectionCommand}" />
                     </WrapPanel>
+                    <StackPanel Grid.Row="0" Margin="0,40,0,0" Orientation="Horizontal">
+                        <TextBlock Text="{Binding BatchPage.SelectionSummary}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding BatchPage.DraftRowsHint}" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}" />
+                    </StackPanel>
+                    <TextBox Grid.Row="0" Margin="0,70,0,0" Height="80" Text="{Binding BatchPage.DraftRowsText, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -204,9 +253,11 @@
                     </Grid.RowDefinitions>
                     <WrapPanel Grid.Row="0" Margin="0,0,0,8">
                         <TextBox Width="260" Text="{Binding RecommendationsPage.SearchHint, UpdateSourceTrigger=PropertyChanged}" />
-                        <Button Content="{x:Static resources:UiStrings.Directory_Refresh}" Command="{Binding RecommendationsPage.AnalyzeCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_LoadCache}" Command="{Binding RecommendationsPage.LoadCurrentCommand}" />
+                        <Button Content="{x:Static resources:UiStrings.Directory_RunAnalysis}" Command="{Binding RecommendationsPage.AnalyzeCommand}" />
                         <Button Content="{x:Static resources:UiStrings.Directory_SyncToBatch}" Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.SyncSelectionCommand}" />
                     </WrapPanel>
+                    <TextBlock Grid.Row="0" Margin="0,40,0,0" Text="{Binding RecommendationsPage.StatusMessage}" Foreground="{StaticResource BrushTextSecondary}" />
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />

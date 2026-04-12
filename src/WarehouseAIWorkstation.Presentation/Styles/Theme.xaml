@@ -18,6 +18,10 @@
     <Color x:Key="Error">#FF5C5C</Color>
     <Color x:Key="Success">#45D483</Color>
 
+    <SolidColorBrush x:Key="BrushTextSecondary" Color="{StaticResource FgMuted}" />
+    <SolidColorBrush x:Key="BrushError" Color="{StaticResource Error}" />
+    <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource Warning}" />
+    <SolidColorBrush x:Key="BrushSuccess" Color="{StaticResource Success}" />
     <SolidColorBrush x:Key="BrushBgMain" Color="{StaticResource BgMain}" />
     <SolidColorBrush x:Key="BrushBgPanel" Color="{StaticResource BgPanel}" />
     <SolidColorBrush x:Key="BrushBgPanelAlt" Color="{StaticResource BgPanelAlt}" />

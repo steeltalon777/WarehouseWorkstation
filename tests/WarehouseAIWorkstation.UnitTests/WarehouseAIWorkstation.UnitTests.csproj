@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NoWarn>$(NoWarn);NU1900</NoWarn>
@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Infrastructure\WarehouseAIWorkstation.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Integrations.AI\WarehouseAIWorkstation.Integrations.AI.csproj" />
     <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Integrations.Sync\WarehouseAIWorkstation.Integrations.Sync.csproj" />
+    <ProjectReference Include="..\..\src\WarehouseAIWorkstation.Presentation\WarehouseAIWorkstation.Presentation.csproj" />
   </ItemGroup>
 
 </Project>
