@@ -5,6 +5,7 @@
     <UserControl.Resources>
         <conv:ChatModeDisplayConverter x:Key="ChatModeDisplayConverter" />
         <conv:ChatResponseStyleDisplayConverter x:Key="ChatResponseStyleDisplayConverter" />
+        <conv:ChatWorkspaceStateToVisibilityConverter x:Key="ChatWorkspaceStateToVisibilityConverter" />
     </UserControl.Resources>
 
     <Grid>
@@ -191,12 +192,19 @@
                                            Foreground="{StaticResource BrushFgMuted}"
                                            Margin="0,4,0,0"
                                            TextWrapping="Wrap" />
-                                <Button Content="Send to model"
-                                        Command="{Binding SendMessageCommand}"
-                                        IsEnabled="{Binding IsInputEnabled}"
-                                        MinWidth="180"
-                                        HorizontalAlignment="Right"
-                                        Margin="0,8,0,0" />
+                                <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <Button Content="Send to model"
+                                            Command="{Binding SendMessageCommand}"
+                                            IsEnabled="{Binding IsInputEnabled}"
+                                            MinWidth="180"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="Cancel streaming"
+                                            Command="{Binding CancelStreamingCommand}"
+                                            MinWidth="120"
+                                            Background="Tomato"
+                                            Foreground="White"
+                                            Visibility="{Binding CurrentState, Converter={StaticResource ChatWorkspaceStateToVisibilityConverter}, ConverterParameter=Streaming}" />
+                                </WrapPanel>
                             </StackPanel>
                         </Grid>
                     </Border>

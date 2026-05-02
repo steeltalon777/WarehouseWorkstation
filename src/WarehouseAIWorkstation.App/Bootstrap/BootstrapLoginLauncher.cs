@@ -25,7 +25,7 @@ public sealed class BootstrapLoginLauncher : ILoginLauncher
         var window = new LoginWindow();
         var viewModel = _serviceProvider.GetRequiredService<LoginViewModel>();
 
-        window.LoginContent = new LoginView { DataContext = viewModel };
+        window.LoginContent.Content = new LoginView { DataContext = viewModel };
 
         void HandleClose(bool result)
         {
@@ -43,8 +43,6 @@ public sealed class BootstrapLoginLauncher : ILoginLauncher
 
         try
         {
-            await viewModel.InitializeAsync(ct);
-
             var owner = System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w != window);
             if (owner is not null)
             {

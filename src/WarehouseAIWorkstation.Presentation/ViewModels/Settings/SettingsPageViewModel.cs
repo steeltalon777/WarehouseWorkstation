@@ -81,11 +81,16 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
     public string TimestampFormat { get; set; } = "[dd.MM.yyyy | dddd | HH:mm]";
     public string PreferredPdfHandlingMode { get; set; } = "Hybrid";
     public bool EnableVisionRouting { get; set; } = true;
+    public bool AiEnableStreaming { get; set; } = false;
 
     public bool HasHumanUserToken { get; private set; }
     public bool HasAiApiKey { get; private set; }
     public bool HasAiSyncUserToken { get; private set; }
     public bool HasAiSyncDeviceToken { get; private set; }
+    public bool IsHumanUserTokenVisible { get; set; }
+    public bool IsAiApiKeyVisible { get; set; }
+    public bool IsAiSyncUserTokenVisible { get; set; }
+    public bool IsAiSyncDeviceTokenVisible { get; set; }
     public ObservableCollection<string> AvailableAiModels { get; }
 
     private bool _isBootstrapCompleted;
@@ -463,6 +468,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
             TimestampFormat = TimestampFormat,
             PreferredPdfHandlingMode = PreferredPdfHandlingMode,
             EnableVisionRouting = EnableVisionRouting,
+            AiEnableStreaming = AiEnableStreaming,
             BootstrapState = IsBootstrapCompleted ? BootstrapState.Completed : BootstrapState.NotCompleted
         };
     }
@@ -501,6 +507,7 @@ public sealed partial class SettingsPageViewModel : PageViewModelBase
         TimestampFormat = settings.TimestampFormat;
         PreferredPdfHandlingMode = settings.PreferredPdfHandlingMode;
         EnableVisionRouting = settings.EnableVisionRouting;
+        AiEnableStreaming = settings.AiEnableStreaming;
 
         IsBootstrapCompleted = settings.BootstrapState == BootstrapState.Completed;
         BootstrapStateSummary = IsBootstrapCompleted ? UiStrings.Settings_BootstrapCompleted : UiStrings.Settings_BootstrapNotCompleted;

@@ -11,6 +11,9 @@
         xmlns:toolVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:diagVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:setVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Settings;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:balancesVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Balances;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:operationsVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Operations;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:documentsVm="clr-namespace:WarehouseAIWorkstation.Presentation.ViewModels.Documents;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:dashView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Dashboard;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:chatView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Chat;assembly=WarehouseAIWorkstation.Presentation"
@@ -21,6 +24,9 @@
         xmlns:toolView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.ToolLog;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:diagView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Diagnostics;assembly=WarehouseAIWorkstation.Presentation"
         xmlns:setView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Settings;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:balancesView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Balances;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:operationsView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Operations;assembly=WarehouseAIWorkstation.Presentation"
+        xmlns:documentsView="clr-namespace:WarehouseAIWorkstation.Presentation.Views.Documents;assembly=WarehouseAIWorkstation.Presentation"
         Title="Warehouse AI Workstation"
         Height="920"
         Width="1540"
@@ -55,6 +61,15 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type setVm:SettingsPageViewModel}">
             <setView:SettingsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type balancesVm:BalancesPageViewModel}">
+            <balancesView:BalancesPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type operationsVm:OperationsPageViewModel}">
+            <operationsView:OperationsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type documentsVm:DocumentsPrintPageViewModel}">
+            <documentsView:DocumentsPrintPage />
         </DataTemplate>
     </Window.Resources>
 

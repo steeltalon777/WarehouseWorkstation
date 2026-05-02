@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Text;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using WarehouseAIWorkstation.Application.Contracts;
@@ -38,6 +39,8 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
     private TimeContext _timeContext = new();
     private TokenEstimate _tokenEstimate = new();
     private ChatSession? _currentSession;
+    private CancellationTokenSource? _streamingCancellationTokenSource;
+    private ChatMessageViewModel? _currentStreamingMessage;
 
     public ChatWorkspaceViewModel(
         IAiConversationService aiConversationService,
@@ -168,6 +171,7 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
         ChatWorkspaceState.WaitingForResponse => "РћР¶РёРґР°РЅРёРµ РѕС‚РІРµС‚Р°",
         ChatWorkspaceState.ResponseReady => "РћС‚РІРµС‚ РіРѕС‚РѕРІ",
         ChatWorkspaceState.Error => "РћС€РёР±РєР°",
+        ChatWorkspaceState.Streaming => "РџРѕС‚РѕРєРѕРІР°СЏ РїРµСЂРµРґР°С‡Р°",
         _ => CurrentState.ToString()
     };
 
@@ -268,6 +272,23 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
         "Р—Р°РіСЂСѓР·РєР° СЃРµСЃСЃРёРё.",
         "РЎРµСЃСЃРёСЏ РѕС‚РєСЂС‹С‚Р°.");
 
+    [RelayCommand]
+    private Task CancelStreamingAsync()
+    {
+        if (_streamingCancellationTokenSource is not null && !_streamingCancellationTokenSource.IsCancellationRequested)
+        {
+            _logger.LogInformation("Cancelling streaming response.");
+            _streamingCancellationTokenSource.Cancel();
+            _streamingCancellationTokenSource.Dispose();
+            _streamingCancellationTokenSource = null;
+            
+            SetWorkspaceState(ChatWorkspaceState.Idle, "Потоковая передача отменена.");
+            _statusBarViewModel.SetFooter("Потоковая передача отменена");
+        }
+        
+        return Task.CompletedTask;
+    }
+
     [RelayCommand(CanExecute = nameof(CanSendMessage))]
     private async Task SendMessageAsync()
     {
@@ -339,45 +360,15 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
                 return;
             }
 
-            SetWorkspaceState(ChatWorkspaceState.Sending, "Отправка запроса в AI provider.");
-            SetWorkspaceState(ChatWorkspaceState.WaitingForResponse, "Ожидание ответа от AI provider.");
-            var turnResult = await _aiConversationService.SendTurnAsync(requestResult.Value);
-            if (!turnResult.IsSuccess || turnResult.Value is null)
+            // Проверяем, включен ли streaming
+            if (_settings.AiEnableStreaming)
             {
-                _logger.LogWarning(
-                    "Chat send failed. SessionId={SessionId}, ErrorCode={ErrorCode}, Error={Error}",
-                    _currentSession.Id,
-                    turnResult.ErrorCode,
-                    turnResult.Error);
-                var errorMessage = turnResult.Error ?? "AI provider не вернул ответ.";
-
-                State = PageState.Error;
-                ErrorText = errorMessage;
-                SetWorkspaceState(ChatWorkspaceState.Error, "Запрос к модели завершился ошибкой.", errorMessage);
-                _statusBarViewModel.SetFooter("Ошибка запроса к AI provider");
-                return;
+                await SendMessageWithStreamingAsync(requestResult.Value, userText);
             }
-
-            await AddMessageAsync(
-                _currentSession,
-                ChatMessageRole.Assistant,
-                turnResult.Value.AssistantText ?? string.Empty,
-                false,
-                turnResult.Value.CompletionEstimatedTokens);
-            await RefreshCurrentSessionAsync();
-            _logger.LogInformation(
-                "Chat send completed. SessionId={SessionId}, FinishReason={FinishReason}, ProviderMessageId={ProviderMessageId}, PromptTokens={PromptTokens}, CompletionTokens={CompletionTokens}",
-                _currentSession.Id,
-                turnResult.Value.FinishReason,
-                turnResult.Value.ProviderMessageId,
-                turnResult.Value.PromptEstimatedTokens,
-                turnResult.Value.CompletionEstimatedTokens);
-
-            CurrentDraftText = string.Empty;
-            State = PageState.Data;
-            SetWorkspaceState(ChatWorkspaceState.ResponseReady, "Ответ модели получен.");
-            _statusBarViewModel.SetFooter("Ответ модели получен");
-            _notificationCenterViewModel.Push("AI provider вернул ответ");
+            else
+            {
+                await SendMessageWithoutStreamingAsync(requestResult.Value);
+            }
         }
         catch (Exception exception)
         {
@@ -879,7 +870,7 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
         return null;
     }
 
-    private async Task AddMessageAsync(ChatSession session, ChatMessageRole role, string text, bool hasAttachments, int? forcedTokens = null)
+    private async Task<ChatMessage> AddMessageAsync(ChatSession session, ChatMessageRole role, string text, bool hasAttachments, int? forcedTokens = null)
     {
         var estimatedTokens = forcedTokens ?? _tokenEstimatorService.EstimateText(
             text,
@@ -887,17 +878,19 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
             _settings.ContextWarningThresholdPercent,
             _settings.ContextCriticalThresholdPercent).EstimatedUsedTokens;
 
-        await _chatSessionStore.AddMessageAsync(
-            new ChatMessage
-            {
-                Id = Guid.NewGuid(),
-                SessionId = session.Id,
-                Role = role,
-                Text = text,
-                CreatedAt = DateTime.Now,
-                EstimatedTokens = estimatedTokens,
-                HasAttachments = hasAttachments
-            });
+        var message = new ChatMessage
+        {
+            Id = Guid.NewGuid(),
+            SessionId = session.Id,
+            Role = role,
+            Text = text,
+            CreatedAt = DateTime.Now,
+            EstimatedTokens = estimatedTokens,
+            HasAttachments = hasAttachments
+        };
+
+        await _chatSessionStore.AddMessageAsync(message);
+        return message;
     }
 
     private async Task ExecuteAsync(
@@ -1023,6 +1016,177 @@ public sealed partial class ChatWorkspaceViewModel : PageViewModelBase
             ChatResponseStyle.DetailedAnalysis => "Detailed analysis",
             _ => "Standard"
         };
+    }
+
+    private async Task SendMessageWithoutStreamingAsync(ConversationTurnRequest request)
+    {
+        SetWorkspaceState(ChatWorkspaceState.Sending, "Отправка запроса в AI provider.");
+        SetWorkspaceState(ChatWorkspaceState.WaitingForResponse, "Ожидание ответа от AI provider.");
+        
+        var turnResult = await _aiConversationService.SendTurnAsync(request);
+        if (!turnResult.IsSuccess || turnResult.Value is null)
+        {
+            _logger.LogWarning(
+                "Chat send failed. SessionId={SessionId}, ErrorCode={ErrorCode}, Error={Error}",
+                _currentSession!.Id,
+                turnResult.ErrorCode,
+                turnResult.Error);
+            var errorMessage = turnResult.Error ?? "AI provider не вернул ответ.";
+
+            State = PageState.Error;
+            ErrorText = errorMessage;
+            SetWorkspaceState(ChatWorkspaceState.Error, "Запрос к модели завершился ошибкой.", errorMessage);
+            _statusBarViewModel.SetFooter("Ошибка запроса к AI provider");
+            return;
+        }
+
+        if (_currentSession is null)
+        {
+            _logger.LogError("Cannot add assistant message because current session is null");
+            return;
+        }
+        
+        await AddMessageAsync(
+            _currentSession,
+            ChatMessageRole.Assistant,
+            turnResult.Value.AssistantText ?? string.Empty,
+            false,
+            turnResult.Value.CompletionEstimatedTokens);
+        await RefreshCurrentSessionAsync();
+        _logger.LogInformation(
+            "Chat send completed. SessionId={SessionId}, FinishReason={FinishReason}, ProviderMessageId={ProviderMessageId}, PromptTokens={PromptTokens}, CompletionTokens={CompletionTokens}",
+            _currentSession.Id,
+            turnResult.Value.FinishReason,
+            turnResult.Value.ProviderMessageId,
+            turnResult.Value.PromptEstimatedTokens,
+            turnResult.Value.CompletionEstimatedTokens);
+
+        CurrentDraftText = string.Empty;
+        State = PageState.Data;
+        SetWorkspaceState(ChatWorkspaceState.ResponseReady, "Ответ модели получен.");
+        _statusBarViewModel.SetFooter("Ответ модели получен");
+        _notificationCenterViewModel.Push("AI provider вернул ответ");
+    }
+
+    private async Task SendMessageWithStreamingAsync(ConversationTurnRequest request, string userText)
+    {
+        try
+        {
+            SetWorkspaceState(ChatWorkspaceState.Sending, "Отправка запроса в AI provider.");
+            SetWorkspaceState(ChatWorkspaceState.Streaming, "Потоковая передача ответа...");
+
+            // Создаем сообщение-заглушку для assistant
+            var assistantMessage = await AddMessageAsync(
+                _currentSession!,
+                ChatMessageRole.Assistant,
+                "",
+                false);
+            
+            // Добавляем в UI и сохраняем ссылку на текущее streaming сообщение
+            var assistantVm = new ChatMessageViewModel(assistantMessage);
+            ChatMessages.Add(assistantVm);
+            _currentStreamingMessage = assistantVm;
+            
+            // Создаем CancellationTokenSource для возможности отмены
+            _streamingCancellationTokenSource = new CancellationTokenSource();
+            var ct = _streamingCancellationTokenSource.Token;
+
+            var accumulatedText = new StringBuilder();
+            var accumulatedTokens = 0;
+            string? providerMessageId = null;
+            string? finishReason = null;
+
+            _logger.LogInformation(
+                "Starting streaming response. SessionId={SessionId}, Model={Model}, Provider={Provider}",
+                _currentSession!.Id,
+                _profile.ModelName,
+                _profile.ProviderType);
+
+            await foreach (var chunk in _aiConversationService.SendTurnStreamAsync(request, ct))
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    _logger.LogInformation("Streaming cancelled by user.");
+                    break;
+                }
+
+                if (!string.IsNullOrEmpty(chunk.Delta))
+                {
+                    accumulatedText.Append(chunk.Delta);
+                    accumulatedTokens += chunk.EstimatedTokens ?? 0;
+                    
+                    // Обновляем UI с новым текстом
+                    if (_currentStreamingMessage is not null)
+                    {
+                        _currentStreamingMessage.Text = accumulatedText.ToString();
+                        _currentStreamingMessage.EstimatedTokens = accumulatedTokens;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(chunk.ProviderMessageId))
+                {
+                    providerMessageId = chunk.ProviderMessageId;
+                }
+
+                if (!string.IsNullOrEmpty(chunk.FinishReason))
+                {
+                    finishReason = chunk.FinishReason;
+                }
+
+                if (chunk.IsFinished)
+                {
+                    break;
+                }
+            }
+
+            // Завершаем streaming
+            _logger.LogInformation(
+                "Streaming completed. SessionId={SessionId}, FinishReason={FinishReason}, ProviderMessageId={ProviderMessageId}, TotalTokens={TotalTokens}",
+                _currentSession.Id,
+                finishReason,
+                providerMessageId,
+                accumulatedTokens);
+
+            // Обновляем сообщение в базе данных с финальным текстом
+            if (assistantMessage is not null)
+            {
+                assistantMessage.Text = accumulatedText.ToString();
+                assistantMessage.EstimatedTokens = accumulatedTokens;
+                await _chatSessionStore.UpdateMessageAsync(assistantMessage);
+            }
+
+            await RefreshCurrentSessionAsync();
+
+            CurrentDraftText = string.Empty;
+            State = PageState.Data;
+            SetWorkspaceState(ChatWorkspaceState.ResponseReady, "Потоковая передача завершена.");
+            _statusBarViewModel.SetFooter("Потоковая передача завершена");
+            _notificationCenterViewModel.Push("AI provider завершил потоковую передачу");
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.LogInformation("Streaming was cancelled.");
+            SetWorkspaceState(ChatWorkspaceState.Idle, "Потоковая передача отменена.");
+            _statusBarViewModel.SetFooter("Потоковая передача отменена");
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Streaming failed. SessionId={SessionId}", _currentSession!.Id);
+            State = PageState.Error;
+            ErrorText = exception.Message;
+            SetWorkspaceState(ChatWorkspaceState.Error, "Потоковая передача завершилась ошибкой.", exception.Message);
+            _statusBarViewModel.SetFooter("Ошибка потоковой передачи");
+        }
+        finally
+        {
+            // Очищаем ресурсы
+            if (_streamingCancellationTokenSource is not null)
+            {
+                _streamingCancellationTokenSource.Dispose();
+                _streamingCancellationTokenSource = null;
+            }
+            _currentStreamingMessage = null;
+        }
     }
 }
 

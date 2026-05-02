@@ -2,11 +2,14 @@
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Enums;
 using WarehouseAIWorkstation.Presentation.ViewModels.Attachments;
+using WarehouseAIWorkstation.Presentation.ViewModels.Balances;
 using WarehouseAIWorkstation.Presentation.ViewModels.Chat;
 using WarehouseAIWorkstation.Presentation.ViewModels.Directory;
 using WarehouseAIWorkstation.Presentation.ViewModels.Dashboard;
 using WarehouseAIWorkstation.Presentation.ViewModels.Diagnostics;
+using WarehouseAIWorkstation.Presentation.ViewModels.Documents;
 using WarehouseAIWorkstation.Presentation.ViewModels.Evidence;
+using WarehouseAIWorkstation.Presentation.ViewModels.Operations;
 using WarehouseAIWorkstation.Presentation.ViewModels.Recommendations;
 using WarehouseAIWorkstation.Presentation.ViewModels.Settings;
 using WarehouseAIWorkstation.Presentation.ViewModels.ToolLog;
@@ -35,7 +38,12 @@ public static class NavigationExtensions
                 [AppPageKey.RootSync] = provider.GetRequiredService<SyncSettingsViewModel>(),
                 [AppPageKey.RootAi] = provider.GetRequiredService<AiSettingsViewModel>(),
                 [AppPageKey.RootLocalUsers] = provider.GetRequiredService<LocalUserManagementViewModel>(),
-                [AppPageKey.RootLogsDiagnostics] = provider.GetRequiredService<LogsDiagnosticsViewModel>()
+                [AppPageKey.RootLogsDiagnostics] = provider.GetRequiredService<LogsDiagnosticsViewModel>(),
+
+                // Stage 7: Workspace Modules
+                [AppPageKey.Balances] = provider.GetRequiredService<BalancesPageViewModel>(),
+                [AppPageKey.Operations] = provider.GetRequiredService<OperationsPageViewModel>(),
+                [AppPageKey.DocumentsPrint] = provider.GetRequiredService<DocumentsPrintPageViewModel>()
             };
         });
 

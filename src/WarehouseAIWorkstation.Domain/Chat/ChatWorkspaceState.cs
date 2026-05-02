@@ -7,5 +7,6 @@ public enum ChatWorkspaceState
     Sending = 2,
     WaitingForResponse = 3,
     ResponseReady = 4,
-    Error = 5
+    Error = 5,
+    Streaming = 6
 }

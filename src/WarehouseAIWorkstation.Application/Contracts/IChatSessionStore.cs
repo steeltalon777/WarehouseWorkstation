@@ -15,6 +15,7 @@ public interface IChatSessionStore
     Task AddAttachmentAsync(ChatAttachment attachment, CancellationToken cancellationToken = default);
     Task RemoveAttachmentAsync(Guid attachmentId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ChatAttachment>> GetAttachmentsAsync(Guid sessionId, CancellationToken cancellationToken = default);
+    Task<bool> UpdateMessageAsync(ChatMessage message, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Returns true if the store has any data (i.e., has been initialized from persistent storage).

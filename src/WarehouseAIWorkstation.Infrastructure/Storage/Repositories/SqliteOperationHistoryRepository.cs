@@ -46,6 +46,15 @@ public sealed class SqliteOperationHistoryRepository : RepositoryBase, IOperatio
             ("@id", id));
     }
 
+    public async Task<OperationHistoryEntry?> GetByOperationIdAsync(string operationId, CancellationToken ct = default)
+    {
+        return await QueryFirstOrDefaultAsync(
+            "SELECT Id, OperationId, OperationType, Description, Payload, ExecutedAt, ExecutedBy FROM OperationsHistory WHERE OperationId = @opId;",
+            MapEntry,
+            ct,
+            ("@opId", operationId));
+    }
+
     public async Task<IReadOnlyList<OperationHistoryEntry>> GetRecentAsync(int limit, CancellationToken ct = default)
     {
         return await QueryAsync(

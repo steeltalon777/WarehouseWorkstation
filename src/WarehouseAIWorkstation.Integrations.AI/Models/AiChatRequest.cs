@@ -12,5 +12,7 @@ public sealed class AiChatRequest
 
     public int MaxTokens { get; set; }
 
+    public bool Stream { get; set; }
+
     public IReadOnlyList<AiChatMessage> Messages { get; set; } = Array.Empty<AiChatMessage>();
 }

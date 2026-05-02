@@ -61,6 +61,12 @@ public sealed class RoleAwareNavigationResolver : IRoleAwareNavigationResolver
             AppPageKey.RootAi => true,
             AppPageKey.RootLocalUsers => true,
             AppPageKey.RootLogsDiagnostics => true,
+
+            // Stage 7: Workspace modules
+            AppPageKey.Balances => role is "chief_storekeeper" or "storekeeper" or "warehouseman",
+            AppPageKey.Operations => role is "chief_storekeeper" or "storekeeper",
+            AppPageKey.DocumentsPrint => role is "chief_storekeeper" or "storekeeper" or "accountant",
+
             _ => false
         };
     }

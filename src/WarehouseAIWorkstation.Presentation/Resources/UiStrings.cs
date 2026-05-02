@@ -17,6 +17,9 @@ public static class UiStrings
     public const string Nav_ToolLog = "Журнал tools";
     public const string Nav_Diagnostics = "Диагностика";
     public const string Nav_Settings = "Настройки";
+    public const string Nav_Balances = "Остатки";
+    public const string Nav_Operations = "Операции";
+    public const string Nav_DocumentsPrint = "Документы";
     public const string Shell_Navigation = "Навигация";
     public const string Shell_GlobalNotifications = "Глобальные уведомления";
 
@@ -341,10 +344,12 @@ public static class UiStrings
     // ==================== LOGIN ====================
 
     public const string Login_Title = "Вход в систему";
-    public const string Login_SelectUser = "Выберите пользователя";
+    public const string Login_Username = "Логин";
     public const string Login_Password = "Пароль";
     public const string Login_Login = "Войти";
+    public const string Login_Bootstrap = "Bootstrap";
     public const string Login_Cancel = "Отмена";
+    public const string Login_Error_EmptyFields = "Введите логин и пароль";
     public const string Login_NoUsers = "Нет доступных пользователей. Обратитесь к администратору.";
     public const string Login_LastLoginFmt = "Последний вход: {0}";
     public const string Login_NeverLoggedIn = "Никогда не входил";

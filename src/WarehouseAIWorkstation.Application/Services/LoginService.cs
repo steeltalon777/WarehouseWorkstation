@@ -41,7 +41,6 @@ public sealed class LoginService : ILoginService
         string? password,
         CancellationToken ct = default)
     {
-        // 1. Load user
         var userResult = await _localUserStore.GetByIdAsync(userId, ct);
         if (!userResult.IsSuccess || userResult.Value is null)
         {
@@ -49,6 +48,36 @@ public sealed class LoginService : ILoginService
         }
 
         var user = userResult.Value;
+        return await LoginInternalAsync(user, password, ct);
+    }
+
+    public async Task<LoginResult> LoginByUsernameAsync(
+        string username,
+        string password,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            return LoginResult.Failure("Введите логин.", "login_username_required");
+        }
+
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return LoginResult.Failure("Введите пароль.", "login_password_required");
+        }
+
+        var userResult = await _localUserStore.GetByUsernameAsync(username.Trim(), ct);
+        if (!userResult.IsSuccess || userResult.Value is null)
+        {
+            return LoginResult.Failure("Пользователь не найден.", "login_user_not_found");
+        }
+
+        var user = userResult.Value;
+        return await LoginInternalAsync(user, password, ct);
+    }
+
+    private async Task<LoginResult> LoginInternalAsync(LocalUser user, string? password, CancellationToken ct)
+    {
         if (!user.IsActive)
         {
             return LoginResult.Failure("Пользователь неактивен.", "login_user_inactive");
@@ -62,18 +91,18 @@ public sealed class LoginService : ILoginService
                 return LoginResult.Failure("Требуется пароль.", "login_password_required");
             }
 
-            var hashKey = $"{PasswordHashKeyPrefix}{userId:N}";
+            var hashKey = $"{PasswordHashKeyPrefix}{user.LocalUserId:N}";
             var hashResult = await _secretStore.GetAsync(hashKey, ct);
             if (!hashResult.IsSuccess || string.IsNullOrWhiteSpace(hashResult.Value))
             {
-                _logger.LogWarning("User {UserId} has local password flag but no hash stored.", userId);
+                _logger.LogWarning("User {UserId} has local password flag but no hash stored.", user.LocalUserId);
                 return LoginResult.Failure("Ошибка проверки пароля.", "login_password_hash_missing");
             }
 
             var verifyResult = _passwordHashService.Verify(password!, hashResult.Value!);
             if (!verifyResult.IsSuccess)
             {
-                _logger.LogWarning("Password verification failed for user {UserId}: {Error}", userId, verifyResult.Error);
+                _logger.LogWarning("Password verification failed for user {UserId}: {Error}", user.LocalUserId, verifyResult.Error);
                 return LoginResult.Failure("Неверный пароль.", "login_password_invalid");
             }
 
@@ -84,7 +113,7 @@ public sealed class LoginService : ILoginService
         }
 
         // 3. Load binding and sync token
-        var bindingResult = await _localUserStore.GetBindingAsync(userId, ct);
+        var bindingResult = await _localUserStore.GetBindingAsync(user.LocalUserId, ct);
         if (!bindingResult.IsSuccess || bindingResult.Value is null || string.IsNullOrWhiteSpace(bindingResult.Value.EncryptedSyncToken))
         {
             return LoginResult.Failure("Sync-токен не настроен для этого пользователя.", "login_sync_token_missing");
@@ -105,7 +134,7 @@ public sealed class LoginService : ILoginService
         {
             _logger.LogWarning(
                 "Auth context refresh failed for user {UserId}: ErrorCode={ErrorCode}, Error={Error}",
-                userId,
+                user.LocalUserId,
                 authResult.ErrorCode,
                 authResult.Error);
 
@@ -134,7 +163,7 @@ public sealed class LoginService : ILoginService
         // 7. Create session
         var session = new LocalSession
         {
-            LocalUserId = userId,
+            LocalUserId = user.LocalUserId,
             DisplayName = user.DisplayName,
             Username = authResult.Username ?? user.Username,
             Role = authResult.Role,
@@ -149,7 +178,7 @@ public sealed class LoginService : ILoginService
 
         _logger.LogInformation(
             "User {UserId} ({DisplayName}) logged in successfully. Role={Role}, IsRoot={IsRoot}",
-            userId,
+            user.LocalUserId,
             user.DisplayName,
             authResult.Role,
             authResult.IsRoot);

@@ -72,17 +72,53 @@
                     <TextBox Grid.Row="1" Grid.Column="1" Margin="4" Text="{Binding NewDisplayName, UpdateSourceTrigger=PropertyChanged}" />
 
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Sync Token *" Margin="4" VerticalAlignment="Center" />
-                    <TextBox Grid.Row="2" Grid.Column="1" Margin="4" Text="{Binding NewSyncToken, UpdateSourceTrigger=PropertyChanged}" />
+                    <Grid Grid.Row="2" Grid.Column="1" Margin="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding NewSyncToken, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsSyncTokenVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <PasswordBox Grid.Column="0"
+                                     resources:PasswordBoxAssistant.BindPassword="True"
+                                     resources:PasswordBoxAssistant.BoundPassword="{Binding NewSyncToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding IsSyncTokenVisible, Converter={StaticResource BoolToInverseVisibilityConverter}}" />
+                        <ToggleButton Grid.Column="1"
+                                      Margin="8,0,0,0"
+                                      Width="32"
+                                      Height="32"
+                                      Content="👁"
+                                      ToolTip="Показать/скрыть токен"
+                                      IsChecked="{Binding IsSyncTokenVisible, Mode=TwoWay}" />
+                    </Grid>
 
                     <CheckBox Grid.Row="3" Grid.Column="1" Content="Задать локальный пароль"
                               IsChecked="{Binding SetLocalPassword}" Margin="4" />
 
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="Пароль" Margin="4" VerticalAlignment="Center"
                                Visibility="{Binding SetLocalPassword, Converter={StaticResource BoolToVis}}" />
-                    <PasswordBox Grid.Row="4" Grid.Column="1" Margin="4"
-                                 resources:PasswordBoxAssistant.BindPassword="True"
-                                 resources:PasswordBoxAssistant.BoundPassword="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Visibility="{Binding SetLocalPassword, Converter={StaticResource BoolToVis}}" />
+                    <Grid Grid.Row="4" Grid.Column="1" Margin="4"
+                          Visibility="{Binding SetLocalPassword, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <PasswordBox Grid.Column="0"
+                                     resources:PasswordBoxAssistant.BindPassword="True"
+                                     resources:PasswordBoxAssistant.BoundPassword="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding IsNewPasswordVisible, Converter={StaticResource BoolToInverseVisibilityConverter}}" />
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsNewPasswordVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <ToggleButton Grid.Column="1"
+                                      Margin="8,0,0,0"
+                                      Width="32"
+                                      Height="32"
+                                      Content="👁"
+                                      ToolTip="Показать/скрыть пароль"
+                                      IsChecked="{Binding IsNewPasswordVisible, Mode=TwoWay}" />
+                    </Grid>
 
                     <Button Grid.Row="5" Grid.Column="1" Content="Создать"
                             Command="{Binding AddUserCommand}"

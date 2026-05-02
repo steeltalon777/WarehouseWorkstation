@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
+      "projectUniqueName": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
       "projectName": "WarehouseAIWorkstation.Shared",
-      "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
+      "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
       "packagesPath": "C:\\Users\\steel\\.nuget\\packages\\",
-      "outputPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\obj\\",
+      "outputPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -43,7 +43,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "10.0.200"
     },
     "frameworks": {
       "net8.0": {
@@ -59,12 +60,26 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.26, 8.0.26]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.26, 8.0.26]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.26, 8.0.26]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.NETCore.App": {
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.419/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

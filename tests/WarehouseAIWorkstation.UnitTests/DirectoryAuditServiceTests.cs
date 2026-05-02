@@ -226,8 +226,27 @@ public sealed class DirectoryAuditServiceTests
                         {
                             IsSuccess = true,
                             AssistantText = _assistantText
-                        })
+                         })
                     : Result<ConversationTurnResult>.Failure("LLM unavailable", "ai_unavailable"));
+        }
+
+        public async IAsyncEnumerable<ConversationStreamChunk> SendTurnStreamAsync(
+            ConversationTurnRequest request,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            if (!_isSuccess || string.IsNullOrWhiteSpace(_assistantText))
+            {
+                yield break;
+            }
+
+            await Task.CompletedTask;
+
+            yield return new ConversationStreamChunk
+            {
+                Delta = _assistantText,
+                FinishReason = "stop",
+                ProviderMessageId = "msg_1"
+            };
         }
     }
 

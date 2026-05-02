@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj": {}
+    "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj": {}
   },
   "projects": {
-    "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj": {
+    "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj",
+        "projectUniqueName": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj",
         "projectName": "WarehouseAIWorkstation.Domain",
-        "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj",
+        "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj",
         "packagesPath": "C:\\Users\\steel\\.nuget\\packages\\",
-        "outputPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\obj\\",
+        "outputPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -26,8 +26,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
-                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj"
+              "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
+                "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj"
               }
             }
           }
@@ -41,7 +41,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -63,23 +64,37 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.419/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj": {
+    "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj",
+        "projectUniqueName": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj",
         "projectName": "WarehouseAIWorkstation.Infrastructure",
-        "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj",
+        "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\WarehouseAIWorkstation.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\steel\\.nuget\\packages\\",
-        "outputPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\obj\\",
+        "outputPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -94,11 +109,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj": {
-                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj"
+              "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj": {
+                "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Domain\\WarehouseAIWorkstation.Domain.csproj"
               },
-              "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
-                "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj"
+              "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
+                "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj"
               }
             }
           }
@@ -112,7 +127,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -150,23 +166,37 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.419/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
+    "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
+        "projectUniqueName": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
         "projectName": "WarehouseAIWorkstation.Shared",
-        "projectPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
+        "projectPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\WarehouseAIWorkstation.Shared.csproj",
         "packagesPath": "C:\\Users\\steel\\.nuget\\packages\\",
-        "outputPath": "D:\\PROG\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\obj\\",
+        "outputPath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\src\\WarehouseAIWorkstation.Shared\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\steel\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -192,7 +222,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -208,12 +239,26 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.26, 8.0.26]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.419/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

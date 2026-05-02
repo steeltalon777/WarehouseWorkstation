@@ -1,0 +1,121 @@
+﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Operations.OperationsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:WarehouseAIWorkstation.Presentation.Resources">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Заголовок и состояние -->
+            <Border Margin="8" Padding="10" Background="{StaticResource BrushBgPanelAlt}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="{Binding State, StringFormat=Состояние: {0}}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ErrorText}" Foreground="Tomato" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusMessage}" Margin="0,4,0,0" Foreground="Green" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Загрузить операции" Command="{Binding LoadOperationsCommand}" Margin="0,0,8,0" />
+                        <Button Content="Создать операцию" Command="{Binding CreateOperationCommand}" Margin="0,0,8,0" />
+                        <Button Content="Экспорт CSV" Command="{Binding ExportToCsvCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Фильтры и поиск -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Фильтры и поиск" FontWeight="Bold" Margin="0,0,0,8" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="С:" Margin="0,0,0,4" />
+                            <DatePicker SelectedDate="{Binding FilterFrom}" Width="150" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="По:" Margin="0,0,0,4" />
+                            <DatePicker SelectedDate="{Binding FilterTo}" Width="150" />
+                        </StackPanel>
+                        <Button Content="Применить" Command="{Binding FilterByDateRangeCommand}" VerticalAlignment="Bottom" Margin="0,0,16,0" />
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Поиск (ID, тип, пользователь):" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="250" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Таблица операций -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="История операций" FontWeight="Bold" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding FilteredOperations}"
+                              SelectedItem="{Binding SelectedOperation}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              GridLinesVisibility="Horizontal"
+                              AlternatingRowBackground="{StaticResource BrushBgPanelAlt}"
+                              MaxHeight="350">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding OperationId}" Width="120" />
+                            <DataGridTextColumn Header="Тип" Binding="{Binding OperationType}" Width="120" />
+                            <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*" />
+                            <DataGridTextColumn Header="Исполнитель" Binding="{Binding ExecutedBy}" Width="120" />
+                            <DataGridTextColumn Header="Дата" Binding="{Binding ExecutedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="150" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Диалог создания операции -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1"
+                    Visibility="{Binding IsCreateDialogOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="Создание операции" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
+
+                    <WrapPanel Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Тип операции:" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AvailableOperationTypes}"
+                                      SelectedItem="{Binding DialogOperationType}"
+                                      Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Код ТМЦ:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DialogItemCode, UpdateSourceTrigger=PropertyChanged}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Количество:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DialogQuantity, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Ед. изм.:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DialogUnit, UpdateSourceTrigger=PropertyChanged}" Width="80" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <WrapPanel Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Склад-источник:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DialogSourceSite, UpdateSourceTrigger=PropertyChanged}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Склад-назначение:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DialogDestinationSite, UpdateSourceTrigger=PropertyChanged}" Width="200" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Комментарий:" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding DialogComment, UpdateSourceTrigger=PropertyChanged}" Height="60" AcceptsReturn="True" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <WrapPanel>
+                        <Button Content="Создать" Command="{Binding SubmitCreateOperationCommand}" Margin="0,0,8,0" />
+                        <Button Content="Отмена" Command="{Binding CancelCreateOperationCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

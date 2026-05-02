@@ -4,16 +4,16 @@
 exe
 C#
 .cs
-D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\
+D:\PROG\Warehouse_solution\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\obj\Debug\net8.0-windows\
 WarehouseAIWorkstation.App
 none
 false
-TRACE;DEBUG;NET;NET8_0;NETCOREAPP
-D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\App.xaml
+TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+D:\PROG\Warehouse_solution\WarehouseAIWorkstation\src\WarehouseAIWorkstation.App\App.xaml
 31494945943
 
 131919136763
-246-1459177582
+2651026374921
 BootstrapWizardWindow.xaml;LoginWindow.xaml;ShellWindow.xaml;
 
 False

@@ -1,0 +1,21 @@
+# .NET build output
+bin/
+obj/
+
+# IDE
+.idea/
+.vs/
+*.user
+*.suo
+*.DotSettings
+
+# Secrets / credentials
+QWEN.md
+*.dat
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Rider temp files
+*.tmp

@@ -29,6 +29,12 @@ public sealed partial class LocalUserManagementViewModel : ObservableObject
     private string _newPassword = string.Empty;
 
     [ObservableProperty]
+    private bool _isSyncTokenVisible;
+
+    [ObservableProperty]
+    private bool _isNewPasswordVisible;
+
+    [ObservableProperty]
     private bool _setLocalPassword;
 
     [ObservableProperty]

@@ -31,16 +31,48 @@
             <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SyncServerUrl, UpdateSourceTrigger=PropertyChanged}" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static resources:UiStrings.Bootstrap_RootUserToken}" Margin="4" VerticalAlignment="Center" />
-            <PasswordBox Grid.Row="1"
-                         Grid.Column="1"
-                         resources:PasswordBoxAssistant.BindPassword="True"
-                         resources:PasswordBoxAssistant.BoundPassword="{Binding RootUserToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Grid Grid.Row="1" Grid.Column="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                    <PasswordBox resources:PasswordBoxAssistant.BindPassword="True"
+                                 resources:PasswordBoxAssistant.BoundPassword="{Binding RootUserToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsRootTokenVisible, Converter={StaticResource BoolToInverseVisibilityConverter}}" />
+                    <TextBox Text="{Binding RootUserToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsRootTokenVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+                <ToggleButton Grid.Column="1"
+                              Margin="8,0,0,0"
+                              Width="32"
+                              Height="32"
+                              Content="👁"
+                              ToolTip="Показать/скрыть токен"
+                              IsChecked="{Binding IsRootTokenVisible, Mode=TwoWay}" />
+            </Grid>
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static resources:UiStrings.Bootstrap_DeviceToken}" Margin="4" VerticalAlignment="Center" />
-            <PasswordBox Grid.Row="2"
-                         Grid.Column="1"
-                         resources:PasswordBoxAssistant.BindPassword="True"
-                         resources:PasswordBoxAssistant.BoundPassword="{Binding DeviceToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Grid Grid.Row="2" Grid.Column="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                    <PasswordBox resources:PasswordBoxAssistant.BindPassword="True"
+                                 resources:PasswordBoxAssistant.BoundPassword="{Binding DeviceToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsDeviceTokenVisible, Converter={StaticResource BoolToInverseVisibilityConverter}}" />
+                    <TextBox Text="{Binding DeviceToken, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsDeviceTokenVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+                <ToggleButton Grid.Column="1"
+                              Margin="8,0,0,0"
+                              Width="32"
+                              Height="32"
+                              Content="👁"
+                              ToolTip="Показать/скрыть токен"
+                              IsChecked="{Binding IsDeviceTokenVisible, Mode=TwoWay}" />
+            </Grid>
         </Grid>
 
         <Grid Grid.Row="2">

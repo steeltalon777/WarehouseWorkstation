@@ -10,6 +10,7 @@ public interface IOperationHistoryRepository
 {
     Task<long> AddAsync(OperationHistoryEntry entry, CancellationToken ct = default);
     Task<OperationHistoryEntry?> GetByIdAsync(long id, CancellationToken ct = default);
+    Task<OperationHistoryEntry?> GetByOperationIdAsync(string operationId, CancellationToken ct = default);
     Task<IReadOnlyList<OperationHistoryEntry>> GetRecentAsync(int limit, CancellationToken ct = default);
     Task<IReadOnlyList<OperationHistoryEntry>> GetByDateRangeAsync(DateTime from, DateTime to, CancellationToken ct = default);
     Task<int> PurgeEntriesOlderThanAsync(DateTime cutoff, CancellationToken ct = default);

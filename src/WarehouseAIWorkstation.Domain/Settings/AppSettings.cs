@@ -19,6 +19,10 @@ public sealed class AppSettings
 
     public int AiMaxTokens { get; set; } = 4096;
 
+    public int AiMaxSteps { get; set; } = 10;
+
+    public int AiMaxToolCalls { get; set; } = 8;
+
     public int MaxToolCallsPerRequest { get; set; } = 8;
 
     public int MaxPagesToRead { get; set; } = 25;
@@ -46,6 +50,8 @@ public sealed class AppSettings
     public string PreferredPdfHandlingMode { get; set; } = "Hybrid";
 
     public bool EnableVisionRouting { get; set; } = true;
+
+    public bool AiEnableStreaming { get; set; } = false;
 
     public BootstrapState BootstrapState { get; set; } = BootstrapState.NotCompleted;
 
@@ -78,6 +84,8 @@ public sealed class AppSettings
             AiModel = AiModel,
             AiTemperature = AiTemperature,
             AiMaxTokens = AiMaxTokens,
+            AiMaxSteps = AiMaxSteps,
+            AiMaxToolCalls = AiMaxToolCalls,
             MaxToolCallsPerRequest = MaxToolCallsPerRequest,
             MaxPagesToRead = MaxPagesToRead,
             EnableAttachments = EnableAttachments,
@@ -92,6 +100,7 @@ public sealed class AppSettings
             TimestampFormat = TimestampFormat,
             PreferredPdfHandlingMode = PreferredPdfHandlingMode,
             EnableVisionRouting = EnableVisionRouting,
+            AiEnableStreaming = AiEnableStreaming,
             BootstrapState = BootstrapState,
             BootstrapCompletedAt = BootstrapCompletedAt,
             BootstrapRootUserIdentity = BootstrapRootUserIdentity,

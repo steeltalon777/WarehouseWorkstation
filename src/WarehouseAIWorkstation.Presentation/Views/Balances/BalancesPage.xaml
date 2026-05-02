@@ -1,0 +1,89 @@
+﻿<UserControl x:Class="WarehouseAIWorkstation.Presentation.Views.Balances.BalancesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:WarehouseAIWorkstation.Presentation.Resources"
+             xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Заголовок и состояние -->
+            <Border Margin="8" Padding="10" Background="{StaticResource BrushBgPanelAlt}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="{Binding State, StringFormat=Состояние: {0}}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ErrorText}" Foreground="Tomato" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusMessage}" Margin="0,4,0,0" Foreground="Green" />
+                    <TextBlock Text="{Binding AutoRefreshStatus}" Margin="0,4,0,0" FontSize="11" Foreground="Gray" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="{x:Static res:UiStrings.Directory_Refresh}" Command="{Binding LoadBalancesCommand}" Margin="0,0,8,0" />
+                        <Button Content="Обновить с сервера" Command="{Binding RefreshBalancesCommand}" Margin="0,0,8,0" />
+                        <Button Content="Экспорт CSV" Command="{Binding ExportToCsvCommand}" Margin="0,0,8,0" />
+                        <CheckBox Content="Автообновление (5 мин)" IsChecked="{Binding IsAutoRefreshEnabled}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Фильтры -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Фильтры" FontWeight="Bold" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Код ТМЦ:" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding FilterByItemCode, UpdateSourceTrigger=PropertyChanged}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Склад:" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AvailableSites}"
+                                      SelectedItem="{Binding FilterBySite}"
+                                      Width="200">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Таблица остатков -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Остатки ТМЦ" FontWeight="Bold" Margin="0,0,0,8" />
+                    <DataGrid ItemsSource="{Binding FilteredBalances}"
+                              SelectedItem="{Binding SelectedBalance}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              GridLinesVisibility="Horizontal"
+                              AlternatingRowBackground="{StaticResource BrushBgPanelAlt}"
+                              MaxHeight="300">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код ТМЦ" Binding="{Binding ItemId}" Width="120" />
+                            <DataGridTextColumn Header="Наименование" Binding="{Binding ItemId}" Width="*" />
+                            <DataGridTextColumn Header="Склад" Binding="{Binding SiteId}" Width="120" />
+                            <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="100" />
+                            <DataGridTextColumn Header="Ед. изм." Binding="{Binding Unit}" Width="80" />
+                            <DataGridTextColumn Header="Обновлено" Binding="{Binding LastSyncedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="150" />
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Создать операцию списания" Command="{Binding CreateOperationFromBalanceCommand}" CommandParameter="{Binding SelectedBalance}" />
+                                <MenuItem Header="Показать историю операций" Command="{Binding ShowOperationHistoryFromBalanceCommand}" CommandParameter="{Binding SelectedBalance}" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- График распределения остатков по складам -->
+            <Border Margin="8" Padding="10" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Распределение остатков по складам" FontWeight="Bold" Margin="0,0,0,8" />
+                    <ScottPlot:WpfPlot x:Name="SiteBalanceChart" MinHeight="250" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

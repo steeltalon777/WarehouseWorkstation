@@ -15,6 +15,30 @@ namespace WarehouseAIWorkstation.UnitTests;
 public sealed class LoginServiceTests
 {
     [Fact]
+    public async Task LoginByUsernameAsync_Success_ReturnsSession()
+    {
+        var (service, _, userId) = CreateLoginServiceForUsernameLogin(password: "secret-123", authSuccess: true);
+
+        var result = await service.LoginByUsernameAsync("root-admin", "secret-123");
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Session);
+        Assert.Equal(userId, result.Session!.LocalUserId);
+        Assert.Equal("root-admin", result.Session.Username);
+    }
+
+    [Fact]
+    public async Task LoginByUsernameAsync_WrongPassword_ReturnsFailure()
+    {
+        var (service, _, _) = CreateLoginServiceForUsernameLogin(password: "secret-123", authSuccess: true);
+
+        var result = await service.LoginByUsernameAsync("root-admin", "wrong-password");
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("login_password_invalid", result.ErrorCode);
+    }
+
+    [Fact]
     public async Task LoginAsync_PersistsDeniedTokenStatus_WhenAuthRefreshFails()
     {
         var (service, localUserStore, userId) = CreateLoginService(TokenStatus.Denied, "sync_unauthorized");
@@ -79,6 +103,54 @@ public sealed class LoginServiceTests
         return (service, localUserStore, user.LocalUserId);
     }
 
+    private static (LoginService Service, JsonLocalUserStore LocalUserStore, Guid UserId) CreateLoginServiceForUsernameLogin(string password, bool authSuccess)
+    {
+        var settingsStore = new InMemorySettingsStore
+        {
+            Current = new AppSettings
+            {
+                SyncBaseUrl = "https://sync.example"
+            }
+        };
+
+        var secretStore = new InMemorySecretStore();
+        var localUserStore = new JsonLocalUserStore(secretStore, settingsStore, NullLogger<JsonLocalUserStore>.Instance);
+        var passwordHashService = new PasswordHashService();
+
+        var user = new LocalUser
+        {
+            Username = "root-admin",
+            DisplayName = "Root Admin",
+            HasLocalPassword = true
+        };
+
+        localUserStore.SaveAsync(user).GetAwaiter().GetResult();
+        localUserStore.SaveBindingAsync(new LocalUserBinding
+        {
+            LocalUserId = user.LocalUserId,
+            EncryptedSyncToken = "root-token"
+        }).GetAwaiter().GetResult();
+
+        var hash = passwordHashService.Hash(password);
+        if (!hash.IsSuccess || string.IsNullOrWhiteSpace(hash.Value))
+        {
+            throw new InvalidOperationException("Failed to hash test password");
+        }
+
+        secretStore.SetAsync($"local_user_password_hash_{user.LocalUserId:N}", hash.Value!).GetAwaiter().GetResult();
+
+        var service = new LoginService(
+            localUserStore,
+            secretStore,
+            passwordHashService,
+            authSuccess ? new StubSuccessfulAuthContextRefreshService() : new StubAuthContextRefreshService(TokenStatus.Error, "sync_error"),
+            new CurrentSessionService(),
+            new SettingsService(settingsStore, secretStore, NullLogger<SettingsService>.Instance),
+            NullLogger<LoginService>.Instance);
+
+        return (service, localUserStore, user.LocalUserId);
+    }
+
     private sealed class StubAuthContextRefreshService : IAuthContextRefreshService
     {
         private readonly TokenStatus _tokenStatus;
@@ -96,6 +168,19 @@ public sealed class LoginServiceTests
                 "refresh failed",
                 _errorCode,
                 _tokenStatus));
+        }
+    }
+
+    private sealed class StubSuccessfulAuthContextRefreshService : IAuthContextRefreshService
+    {
+        public Task<AuthContextRefreshResult> RefreshAsync(string baseUrl, string syncToken, CancellationToken ct = default)
+        {
+            return Task.FromResult(AuthContextRefreshResult.Success(
+                username: "root-admin",
+                role: "root",
+                isRoot: true,
+                defaultSite: "Main",
+                availableSites: ["Main"]));
         }
     }
 

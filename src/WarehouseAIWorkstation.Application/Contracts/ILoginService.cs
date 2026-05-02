@@ -16,6 +16,14 @@ public interface ILoginService
         Guid userId,
         string? password,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Attempts to login with local username and password.
+    /// </summary>
+    Task<LoginResult> LoginByUsernameAsync(
+        string username,
+        string password,
+        CancellationToken ct = default);
 }
 
 public sealed class LoginResult

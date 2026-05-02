@@ -1,12 +1,15 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Serilog;
+using Microsoft.Extensions.Logging;
+using Log = Serilog.Log;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Bootstrap;
 using WarehouseAIWorkstation.Domain.Contracts;
 using WarehouseAIWorkstation.Domain.Settings;
 using WarehouseAIWorkstation.Domain.Storage;
+using WarehouseAIWorkstation.Domain.Sync;
+using WarehouseAIWorkstation.Domain.Tools;
 using WarehouseAIWorkstation.Domain.Users;
 using WarehouseAIWorkstation.Infrastructure.Bootstrap;
 using WarehouseAIWorkstation.Infrastructure.Secrets;
@@ -17,6 +20,7 @@ using WarehouseAIWorkstation.Integrations.AI.Clients;
 using WarehouseAIWorkstation.Integrations.Sync.Clients;
 using WarehouseAIWorkstation.Infrastructure.Security;
 using WarehouseAIWorkstation.Infrastructure.Users;
+using WarehouseAIWorkstation.Presentation.ViewModels.AI;
 using WarehouseAIWorkstation.Presentation.ViewModels.Attachments;
 using WarehouseAIWorkstation.Presentation.ViewModels.Bootstrap;
 using WarehouseAIWorkstation.Presentation.ViewModels.Chat;
@@ -51,7 +55,23 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IDiagnosticsService, DiagnosticsService>();
         services.AddSingleton<IAiModelCatalogService, AiModelCatalogService>();
-        services.AddSingleton<IAiConversationService, AiConversationService>();
+        services.AddSingleton<IAiConversationService>(sp =>
+        {
+            var settingsService = sp.GetRequiredService<ISettingsService>();
+            var tokenEstimatorService = sp.GetRequiredService<ITokenEstimatorService>();
+            var aiChatClient = sp.GetRequiredService<IAiChatClient>();
+            var logger = sp.GetRequiredService<ILogger<AiConversationService>>();
+            var executionControlService = sp.GetService<IAiExecutionControlService>();
+            var toolLogService = sp.GetService<IAiToolLogService>();
+
+            return new AiConversationService(
+                settingsService,
+                tokenEstimatorService,
+                aiChatClient,
+                logger,
+                executionControlService,
+                toolLogService);
+        });
         services.AddSingleton<IDirectoryAuditService, DirectoryAuditService>();
         services.AddSingleton<IDirectoryAuditHeuristics, DirectoryAuditHeuristics>();
         services.AddSingleton<DirectoryWorkspaceService>();
@@ -77,12 +97,15 @@ public static class ServiceCollectionExtensions
 
         // Stage 4: SQLite Persistent Cache + Sync Foundation
         services.AddSingleton<ISqliteDatabaseFactory, SqliteDatabaseFactory>();
-        services.AddSingleton<IStorageDiagnostics, SqliteStorageEngine>();
+        services.AddSingleton<SqliteStorageEngine>();
+        services.AddSingleton<IStorageDiagnostics>(sp => sp.GetRequiredService<SqliteStorageEngine>());
         services.AddSingleton<IMigrationRunner>(sp => sp.GetRequiredService<SqliteStorageEngine>());
 
         // Migrations
         services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.InitialSchemaMigration>();
         services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.DirectoryWorkspaceSchemaMigration>();
+        services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.AiWorkspaceSchemaMigration>();
+        services.AddSingleton<IMigration, WarehouseAIWorkstation.Infrastructure.Storage.Migrations.DocumentPrintSchemaMigration>();
 
         // Repositories
         services.AddSingleton<ISyncMetadataRepository, SqliteSyncMetadataRepository>();
@@ -97,6 +120,31 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISiteRepository, SqliteSiteRepository>();
         services.AddSingleton<IBalanceRepository, SqliteBalanceRepository>();
         services.AddSingleton<ILocalUserStore, SqliteLocalUserStore>();
+
+        // Stage 7: Document Print Repositories
+        services.AddSingleton<IPrintedDocumentRepository, SqlitePrintedDocumentRepository>();
+        services.AddSingleton<IPrintSnapshotRepository, SqlitePrintSnapshotRepository>();
+
+        // Stage 6: AI Workspace Repositories
+        services.AddSingleton<IAiEvidenceRepository, SqliteAiEvidenceRepository>();
+        services.AddSingleton<IAiRecommendationRepository, SqliteAiRecommendationRepository>();
+        services.AddSingleton<IAiRequestDraftRepository, SqliteAiRequestDraftRepository>();
+        services.AddSingleton<IAiToolLogRepository, SqliteAiToolLogRepository>();
+        services.AddSingleton<IAiExecutionSessionRepository, SqliteAiExecutionSessionRepository>();
+        services.AddSingleton<IAiExecutionBudgetSnapshotRepository, SqliteAiExecutionBudgetSnapshotRepository>();
+        services.AddSingleton<IAiDiagnosticsSnapshotRepository, SqliteAiDiagnosticsSnapshotRepository>();
+
+        // Navigation guard
+        services.AddSingleton<INavigationGuardService, NavigationGuardService>();
+        services.AddSingleton<IStartupNavigationRequest, StartupNavigationRequest>();
+
+        // Stage 6: AI Workspace Services
+        services.AddSingleton<IAiExecutionControlService, AiExecutionControlService>();
+        services.AddSingleton<IAiApprovalGuardService, AiApprovalGuardService>();
+        services.AddSingleton<IAiRecommendationService, AiRecommendationService>();
+        services.AddSingleton<IAiRequestDraftService, AiRequestDraftService>();
+        services.AddSingleton<IAiToolLogService, AiToolLogService>();
+        services.AddSingleton<IAiDiagnosticsService, AiDiagnosticsService>();
 
         // Sync & Refresh Services
         services.AddSingleton<ISyncStateService, SyncStateService>();
@@ -120,10 +168,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IRoleAwareNavigationResolver, RoleAwareNavigationResolver>();
         services.AddSingleton<ILogoutService, LogoutService>();
         services.AddSingleton<ILoginLauncher, BootstrapLoginLauncher>();
-        services.AddHttpClient<IAuthContextRefreshService, AuthContextRefreshService>(client =>
-        {
-            client.Timeout = TimeSpan.FromSeconds(20);
-        });
+        services.AddSingleton<IAuthContextRefreshService, AuthContextRefreshService>();
         services.AddSingleton<ILoginService, LoginService>();
         services.AddSingleton<ILocalUserService, LocalUserService>();
         services.AddTransient<LoginViewModel>();
@@ -183,11 +228,42 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ToolLogPageViewModel>();
         services.AddSingleton<DiagnosticsPageViewModel>();
         services.AddSingleton<SettingsPageViewModel>();
+        services.AddSingleton<AiWorkspaceViewModel>();
+        services.AddTransient<FullRunViewModel>();
 
         // Stage 4: Root Administration ViewModels
         services.AddSingleton<SyncSettingsViewModel>();
         services.AddSingleton<AiSettingsViewModel>();
         services.AddSingleton<LogsDiagnosticsViewModel>();
+
+        // Stage 7: Workspace Modules
+        services.AddSingleton<BalanceService>();
+        services.AddSingleton<OperationService>();
+        services.AddSingleton<DocumentPrintService>(sp => new DocumentPrintService(
+            sp.GetRequiredService<IPrintedDocumentRepository>(),
+            sp.GetRequiredService<IPrintSnapshotRepository>(),
+            sp.GetRequiredService<IOperationHistoryRepository>(),
+            sp.GetRequiredService<ILogger<DocumentPrintService>>()));
+        services.AddSingleton<RoleAwareActionValidator>();
+
+        services.AddSingleton<WarehouseAIWorkstation.Presentation.ViewModels.Balances.BalancesPageViewModel>(sp =>
+            new WarehouseAIWorkstation.Presentation.ViewModels.Balances.BalancesPageViewModel(
+                sp.GetRequiredService<BalanceService>(),
+                Log.ForContext<WarehouseAIWorkstation.Presentation.ViewModels.Balances.BalancesPageViewModel>(),
+                sp.GetRequiredService<ICurrentSessionService>()));
+
+        services.AddSingleton<WarehouseAIWorkstation.Presentation.ViewModels.Operations.OperationsPageViewModel>(sp =>
+            new WarehouseAIWorkstation.Presentation.ViewModels.Operations.OperationsPageViewModel(
+                sp.GetRequiredService<OperationService>(),
+                sp.GetRequiredService<ICurrentSessionService>(),
+                Log.ForContext<WarehouseAIWorkstation.Presentation.ViewModels.Operations.OperationsPageViewModel>()));
+
+        services.AddSingleton<WarehouseAIWorkstation.Presentation.ViewModels.Documents.DocumentsPrintPageViewModel>(sp =>
+            new WarehouseAIWorkstation.Presentation.ViewModels.Documents.DocumentsPrintPageViewModel(
+                sp.GetRequiredService<DocumentPrintService>(),
+                sp.GetRequiredService<IOperationHistoryRepository>(),
+                sp.GetRequiredService<ICurrentSessionService>(),
+                Log.ForContext<WarehouseAIWorkstation.Presentation.ViewModels.Documents.DocumentsPrintPageViewModel>()));
 
         services.AddTransient<BootstrapWizardViewModel>();
 

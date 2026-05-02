@@ -1,0 +1,6 @@
+MSBUILD : error MSB1008: можно указать только один проект.
+    Полная командная строка: 'C:\Program Files\dotnet\sdk\8.0.419\MSBuild.dll -maxcpucount -verbosity:m -nologo -restore -consoleloggerparameters:Summary -verbosity:minimal WarehouseAIWorkstation.sln * -distributedlogger:Microsoft.DotNet.Tools.MSBuild.MSBuildLogger,C:\Program Files\dotnet\sdk\8.0.419\dotnet.dll*Microsoft.DotNet.Tools.MSBuild.MSBuildForwardingLogger,C:\Program Files\dotnet\sdk\8.0.419\dotnet.dll'
+  Параметры, добавленные файлами откликов:
+Ключ: *
+
+Для переключения синтаксиса введите "MSBuild -help"

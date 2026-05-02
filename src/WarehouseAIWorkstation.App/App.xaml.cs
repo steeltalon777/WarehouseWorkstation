@@ -7,7 +7,10 @@ using Serilog;
 using WarehouseAIWorkstation.App.Bootstrap;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Models;
+using WarehouseAIWorkstation.Application.Services;
+using WarehouseAIWorkstation.Domain.Enums;
 using WarehouseAIWorkstation.Domain.Storage;
+using WarehouseAIWorkstation.Domain.Users;
 
 namespace WarehouseAIWorkstation.App;
 
@@ -54,6 +57,38 @@ public partial class App : System.Windows.Application
 
             _logger.LogInformation("Database migrations completed. Schema version: {Version}", migrationResult.AppliedVersion);
 
+            // Bypass login for UI testing (--bypass command line argument)
+            if (Environment.GetCommandLineArgs().Any(a =>
+                a.Equals("--bypass", StringComparison.OrdinalIgnoreCase)))
+            {
+                _logger.LogInformation("BYPASS MODE: Skipping bootstrap wizard and login");
+
+                var sessionService = _host.Services.GetRequiredService<ICurrentSessionService>();
+                sessionService.SetSession(new LocalSession
+                {
+                    LocalUserId = Guid.NewGuid(),
+                    DisplayName = "Test User",
+                    Username = "test_user",
+                    Role = "root",
+                    IsRoot = true,
+                    SiteContextSummary = "Test Warehouse",
+                    TokenStatus = TokenStatus.Valid,
+                    LoggedInAt = DateTimeOffset.UtcNow
+                });
+
+                _logger.LogDebug("BYPASS MODE: Injecting mock root session and initializing status bar");
+                await _host.Services.GetRequiredService<StatusBarInitializer>().InitializeAsync();
+
+                _logger.LogDebug("BYPASS MODE: Creating shell window");
+                var bypassWindow = WindowFactory.CreateShellWindow(_host.Services);
+                MainWindow = bypassWindow;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                bypassWindow.Show();
+                ApplyStartupNavigationRequest();
+                _logger.LogInformation("BYPASS MODE: Shell window created");
+                return;
+            }
+
             var startupTarget = await _host.Services.GetRequiredService<IStartupFlowResolver>().ResolveAsync();
 
             if (startupTarget == StartupFlowTarget.BootstrapWizard)
@@ -91,6 +126,7 @@ public partial class App : System.Windows.Application
             MainWindow = shellWindow;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             shellWindow.Show();
+            ApplyStartupNavigationRequest();
 
             _logger.LogInformation("Shell window created");
         }
@@ -100,6 +136,23 @@ public partial class App : System.Windows.Application
             Log.CloseAndFlush();
             Shutdown(-1);
         }
+    }
+
+    private void ApplyStartupNavigationRequest()
+    {
+        if (_host is null)
+        {
+            return;
+        }
+
+        var startupNavigation = _host.Services.GetService<IStartupNavigationRequest>();
+        if (startupNavigation is null || !startupNavigation.ConsumeOpenSettingsRequest())
+        {
+            return;
+        }
+
+        var navigationService = _host.Services.GetService<INavigationService>();
+        navigationService?.Navigate(AppPageKey.Settings);
     }
 
     protected override async void OnExit(ExitEventArgs e)

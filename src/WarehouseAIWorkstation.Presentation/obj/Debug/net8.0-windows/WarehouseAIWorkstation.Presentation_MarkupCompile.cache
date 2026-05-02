@@ -4,17 +4,17 @@
 library
 C#
 .cs
-D:\PROG\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\
+D:\PROG\Warehouse_solution\WarehouseAIWorkstation\src\WarehouseAIWorkstation.Presentation\obj\Debug\net8.0-windows\
 WarehouseAIWorkstation.Presentation
 none
 false
-TRACE;DEBUG;NET;NET8_0;NETCOREAPP
+TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 
-171127212387
+222028777611
 
-61-843894048
-2251001132576
-Styles\Theme.xaml;Views\Attachments\AttachmentPage.xaml;Views\Bootstrap\BootstrapWizardView.xaml;Views\Chat\ChatWorkspacePage.xaml;Views\Dashboard\DashboardPage.xaml;Views\Diagnostics\DiagnosticsPage.xaml;Views\Directory\DirectoryWorkspacePage.xaml;Views\Evidence\EvidencePage.xaml;Views\Login\LoginView.xaml;Views\Recommendations\RecommendationsPage.xaml;Views\Settings\AiSettingsView.xaml;Views\Settings\LocalUserManagementView.xaml;Views\Settings\LogsDiagnosticsView.xaml;Views\Settings\SettingsPage.xaml;Views\Settings\SyncSettingsView.xaml;Views\Todo\TodoPage.xaml;Views\ToolLog\ToolLogPage.xaml;
+722139184747
+244419708317
+Styles\Theme.xaml;Views\AI\AiWorkspacePage.xaml;Views\AI\FullRunView.xaml;Views\Attachments\AttachmentPage.xaml;Views\Balances\BalancesPage.xaml;Views\Bootstrap\BootstrapWizardView.xaml;Views\Chat\ChatWorkspacePage.xaml;Views\Dashboard\DashboardPage.xaml;Views\Diagnostics\DiagnosticsPage.xaml;Views\Directory\DirectoryWorkspacePage.xaml;Views\Documents\DocumentsPrintPage.xaml;Views\Evidence\EvidencePage.xaml;Views\Login\LoginView.xaml;Views\Operations\OperationsPage.xaml;Views\Recommendations\RecommendationsPage.xaml;Views\Settings\AiSettingsView.xaml;Views\Settings\LocalUserManagementView.xaml;Views\Settings\LogsDiagnosticsView.xaml;Views\Settings\SettingsPage.xaml;Views\Settings\SyncSettingsView.xaml;Views\Todo\TodoPage.xaml;Views\ToolLog\ToolLogPage.xaml;
 
 False
 

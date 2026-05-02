@@ -159,6 +159,7 @@ public sealed class InMemoryOperationHistoryRepository : IOperationHistoryReposi
 {
     public Task<long> AddAsync(OperationHistoryEntry entry, CancellationToken ct = default) => Task.FromResult(0L);
     public Task<OperationHistoryEntry?> GetByIdAsync(long id, CancellationToken ct = default) => Task.FromResult<OperationHistoryEntry?>(null);
+    public Task<OperationHistoryEntry?> GetByOperationIdAsync(string operationId, CancellationToken ct = default) => Task.FromResult<OperationHistoryEntry?>(null);
     public Task<IReadOnlyList<OperationHistoryEntry>> GetRecentAsync(int limit, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<OperationHistoryEntry>>(new List<OperationHistoryEntry>());
     public Task<IReadOnlyList<OperationHistoryEntry>> GetByDateRangeAsync(DateTime from, DateTime to, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<OperationHistoryEntry>>(new List<OperationHistoryEntry>());
     public Task<int> PurgeEntriesOlderThanAsync(DateTime cutoff, CancellationToken ct = default) => Task.FromResult(0);
@@ -186,6 +187,7 @@ public sealed class InMemoryChatSessionStore : IChatSessionStore
     public Task AddAttachmentAsync(Domain.Attachments.ChatAttachment attachment, CancellationToken ct = default) => Task.CompletedTask;
     public Task RemoveAttachmentAsync(Guid attachmentId, CancellationToken ct = default) => Task.CompletedTask;
     public Task<IReadOnlyList<Domain.Attachments.ChatAttachment>> GetAttachmentsAsync(Guid sessionId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<Domain.Attachments.ChatAttachment>>(new List<Domain.Attachments.ChatAttachment>());
+    public Task<bool> UpdateMessageAsync(Domain.Chat.ChatMessage message, CancellationToken ct = default) => Task.FromResult(true);
     public Task<bool> HasDataAsync(CancellationToken ct = default) => Task.FromResult(false);
 }
 

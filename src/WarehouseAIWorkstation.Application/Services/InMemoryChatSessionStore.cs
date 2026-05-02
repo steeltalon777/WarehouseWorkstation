@@ -126,6 +126,22 @@ public sealed class InMemoryChatSessionStore : IChatSessionStore
         }
     }
 
+    public async Task<bool> UpdateMessageAsync(ChatMessage message, CancellationToken cancellationToken = default)
+    {
+        await _sync.WaitAsync(cancellationToken);
+        try
+        {
+            var index = _messages.FindIndex(m => m.Id == message.Id);
+            if (index < 0) return false;
+            _messages[index] = message;
+            return true;
+        }
+        finally
+        {
+            _sync.Release();
+        }
+    }
+
     public async Task<bool> UpdateAsync(ChatSession session, CancellationToken cancellationToken = default)
     {
         await _sync.WaitAsync(cancellationToken);

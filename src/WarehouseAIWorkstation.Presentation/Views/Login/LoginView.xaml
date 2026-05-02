@@ -3,54 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:resources="clr-namespace:WarehouseAIWorkstation.Presentation.Resources">
     <Border Padding="40" Background="{StaticResource BrushBgPanelAlt}" CornerRadius="12"
-            HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="420" MaxWidth="520">
+            HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="380" MaxWidth="480">
         <StackPanel>
             <TextBlock Text="{x:Static resources:UiStrings.Login_Title}" FontSize="24" FontWeight="Bold"
-                       HorizontalAlignment="Center" Margin="0,0,0,20" />
+                       HorizontalAlignment="Center" Margin="0,0,0,24" />
 
-            <TextBlock Text="{x:Static resources:UiStrings.Login_SelectUser}" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <TextBlock Text="{x:Static resources:UiStrings.Login_Username}" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
 
-            <ListBox ItemsSource="{Binding AvailableUsers}"
-                     SelectedItem="{Binding SelectedUser}"
-                     MaxHeight="200"
-                     Margin="0,0,0,16">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel>
-                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding Username}" Foreground="Gray" FontSize="11" />
-                            <TextBlock FontSize="10" Foreground="Gray">
-                                <TextBlock.Text>
-                                    <MultiBinding StringFormat="{}{0} | {1}">
-                                        <Binding Path="HasPassword" />
-                                        <Binding Path="LastLoginAt" />
-                                    </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Padding" Value="8,4" />
-                        <Setter Property="Margin" Value="0,2" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-            </ListBox>
-
-            <TextBlock Text="{x:Static resources:UiStrings.Login_NoUsers}"
-                       Foreground="Orange"
-                       Visibility="{Binding AvailableUsers.Count, Converter={StaticResource ZeroToVisibilityConverter}}"
-                       Margin="0,0,0,16"
-                       TextWrapping="Wrap" />
-
-            <StackPanel Visibility="{Binding ShowPasswordHint, Converter={StaticResource BoolToVisibilityConverter}}">
-                <TextBlock Text="{x:Static resources:UiStrings.Login_Password}" Margin="0,0,0,4" />
-                <PasswordBox x:Name="PasswordBox"
-                             Margin="0,0,0,16"
-                             resources:PasswordBoxAssistant.BindPassword="True"
-                             resources:PasswordBoxAssistant.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
+            <TextBlock Text="{x:Static resources:UiStrings.Login_Password}" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                    <PasswordBox x:Name="PasswordBox"
+                                 Margin="0"
+                                 resources:PasswordBoxAssistant.BindPassword="True"
+                                 resources:PasswordBoxAssistant.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToInverseVisibilityConverter}}" />
+                    <TextBox Margin="0"
+                             Text="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+                <ToggleButton Grid.Column="1"
+                              Margin="8,0,0,0"
+                              Width="32"
+                              Height="32"
+                              Content="👁"
+                              ToolTip="Показать/скрыть пароль"
+                              IsChecked="{Binding IsPasswordVisible, Mode=TwoWay}" />
+            </Grid>
 
             <TextBlock Text="{Binding ErrorMessage}"
                        Foreground="Tomato"
@@ -58,17 +42,25 @@
                        Margin="0,0,0,16"
                        Visibility="{Binding ErrorMessage, Converter={StaticResource EmptyToVisibilityConverter}}" />
 
-            <WrapPanel HorizontalAlignment="Center">
-                <Button Content="{x:Static resources:UiStrings.Login_Login}"
-                        Command="{Binding LoginCommand}"
-                        MinWidth="120"
-                        Margin="0,0,16,0"
-                        IsDefault="True" />
-                <Button Content="{x:Static resources:UiStrings.Login_Cancel}"
-                        Command="{Binding CancelCommand}"
-                        MinWidth="120"
-                        IsCancel="True" />
-            </WrapPanel>
+            <Button Content="{x:Static resources:UiStrings.Login_Login}"
+                    Command="{Binding LoginCommand}"
+                    MinWidth="140"
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Center"
+                    IsDefault="True" />
+
+            <Button Content="{x:Static resources:UiStrings.Login_Bootstrap}"
+                    Command="{Binding OpenBootstrapCommand}"
+                    Style="{StaticResource LinkButtonStyle}"
+                    FontSize="11"
+                    HorizontalAlignment="Center" />
+
+            <Button Content="{x:Static resources:UiStrings.Login_Cancel}"
+                    Command="{Binding CancelCommand}"
+                    MinWidth="140"
+                    Margin="0,8,0,0"
+                    HorizontalAlignment="Center"
+                    IsCancel="True" />
         </StackPanel>
     </Border>
 </UserControl>

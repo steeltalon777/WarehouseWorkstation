@@ -66,8 +66,32 @@ public sealed class PromptContextBuilder : IPromptContextBuilder
     {
         return mode switch
         {
-            ChatMode.DocumentCheck => "DocumentCheck mode: describe what is known from attachment summaries, highlight missing data, and ask clarifying questions when needed.",
-            ChatMode.DirectoryAudit => "DirectoryAudit mode: explain findings based on tool evidence and heuristics, rank issues by priority, and never claim that the database was modified.",
+            ChatMode.GeneralAnalysis =>
+                "GeneralAnalysis mode: analyze the user's question, explain findings, build a problem list. " +
+                "You may read context, attachments, and build recommendations and evidence. " +
+                "You MUST NOT initiate any mutate operations or create request drafts without explicit user command.",
+
+            ChatMode.DirectoryAudit =>
+                "DirectoryAudit mode: analyze directory data, identify problems with items/categories/units/tree. " +
+                "You may read directory cache, existing recommendations, and build new recommendations. " +
+                "You may build batch-oriented request drafts for user review. " +
+                "You MUST NOT silently apply batches or send CRUD-mutate operations without approval path.",
+
+            ChatMode.DocumentCheck =>
+                "DocumentCheck mode: review the attached document, extract findings, build a list of inconsistencies and evidence. " +
+                "You may read attachments/documents, build structured findings, and form request drafts for correction or clarification. " +
+                "Describe what is known from attachment summaries, highlight missing data, and ask clarifying questions when needed.",
+
+            ChatMode.OperationSuggestion =>
+                "OperationSuggestion mode: prepare a draft operation or request, explain proposed actions. " +
+                "You may read balances, reports, and operation context to form request drafts and gather evidence. " +
+                "You MUST NOT submit operations silently or bypass role restrictions.",
+
+            ChatMode.FullRun =>
+                "FullRun mode: perform multi-step analysis, generate problem list, recommendations, and request drafts. " +
+                "You have expanded tool log access and explicit budget usage tracking. " +
+                "You MUST NOT perform silent mutate, auto-approval, or hidden transition from analysis to apply.",
+
             _ => "General mode: answer using only available chat context and explicit user input."
         };
     }

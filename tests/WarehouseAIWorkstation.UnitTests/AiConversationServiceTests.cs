@@ -125,7 +125,23 @@ public sealed class AiConversationServiceTests
                                 FinishReason = "stop"
                             }
                         ]
-                    }));
+                     }));
+        }
+
+        public async IAsyncEnumerable<AiChatStreamChunk> SendChatStreamAsync(
+            AiChatRequest request,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            LastRequest = request;
+
+            await Task.CompletedTask;
+
+            yield return new AiChatStreamChunk
+            {
+                Id = "msg_1",
+                Delta = "Answer",
+                FinishReason = "stop"
+            };
         }
     }
 

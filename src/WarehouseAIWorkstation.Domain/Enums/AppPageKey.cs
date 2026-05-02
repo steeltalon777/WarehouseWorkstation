@@ -16,5 +16,10 @@ public enum AppPageKey
     RootSync,
     RootAi,
     RootLocalUsers,
-    RootLogsDiagnostics
+    RootLogsDiagnostics,
+
+    // Stage 7: Workspace modules
+    Balances,
+    Operations,
+    DocumentsPrint
 }

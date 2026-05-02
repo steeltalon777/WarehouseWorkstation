@@ -6,4 +6,6 @@ namespace WarehouseAIWorkstation.Application.Contracts;
 public interface IAiConversationService
 {
     Task<Result<ConversationTurnResult>> SendTurnAsync(ConversationTurnRequest request, CancellationToken ct = default);
+
+    IAsyncEnumerable<ConversationStreamChunk> SendTurnStreamAsync(ConversationTurnRequest request, CancellationToken ct = default);
 }

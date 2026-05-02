@@ -179,6 +179,23 @@ public sealed class SqliteChatSessionStore : RepositoryBase, IChatSessionStore
         }).ToList();
     }
 
+    public async Task<bool> UpdateMessageAsync(ChatMessage message, CancellationToken cancellationToken = default)
+    {
+        var affected = await ExecuteWithParamsAsync(
+            @"UPDATE ChatMessages
+              SET Text = @text, EstimatedTokens = @tokens, HasAttachments = @hasAttachments
+              WHERE Id = @id;",
+            cmd =>
+            {
+                cmd.Parameters.AddWithValue("@id", message.Id.ToString("N"));
+                cmd.Parameters.AddWithValue("@text", message.Text);
+                cmd.Parameters.AddWithValue("@tokens", message.EstimatedTokens);
+                cmd.Parameters.AddWithValue("@hasAttachments", message.HasAttachments ? 1 : 0);
+            },
+            cancellationToken);
+        return affected > 0;
+    }
+
     public async Task<bool> HasDataAsync(CancellationToken cancellationToken = default)
     {
         var count = await QueryFirstOrDefaultAsync(

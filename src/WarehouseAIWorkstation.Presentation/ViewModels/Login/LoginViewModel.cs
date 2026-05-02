@@ -1,8 +1,8 @@
-﻿using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using WarehouseAIWorkstation.Application.Contracts;
+using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Users;
 using WarehouseAIWorkstation.Presentation.Resources;
 
@@ -11,20 +11,19 @@ namespace WarehouseAIWorkstation.Presentation.ViewModels.Login;
 public sealed partial class LoginViewModel : ObservableObject
 {
     private readonly ILoginService _loginService;
-    private readonly ILocalUserStore _localUserStore;
+    private readonly IBootstrapWizardLauncher _bootstrapWizardLauncher;
+    private readonly ICurrentSessionService _currentSessionService;
+    private readonly IStartupNavigationRequest _startupNavigationRequest;
     private readonly ILogger<LoginViewModel> _logger;
 
     [ObservableProperty]
-    private ObservableCollection<LocalUserListItem> _availableUsers = new();
-
-    [ObservableProperty]
-    private LocalUserListItem? _selectedUser;
+    private string _username = string.Empty;
 
     [ObservableProperty]
     private string _password = string.Empty;
 
     [ObservableProperty]
-    private bool _showPasswordHint;
+    private bool _isPasswordVisible;
 
     [ObservableProperty]
     private string _errorMessage = string.Empty;
@@ -39,57 +38,24 @@ public sealed partial class LoginViewModel : ObservableObject
 
     public LoginViewModel(
         ILoginService loginService,
-        ILocalUserStore localUserStore,
+        IBootstrapWizardLauncher bootstrapWizardLauncher,
+        ICurrentSessionService currentSessionService,
+        IStartupNavigationRequest startupNavigationRequest,
         ILogger<LoginViewModel> logger)
     {
         _loginService = loginService;
-        _localUserStore = localUserStore;
+        _bootstrapWizardLauncher = bootstrapWizardLauncher;
+        _currentSessionService = currentSessionService;
+        _startupNavigationRequest = startupNavigationRequest;
         _logger = logger;
-    }
-
-    public async Task InitializeAsync(CancellationToken ct = default)
-    {
-        try
-        {
-            var usersResult = await _localUserStore.GetAllAsync(ct);
-            AvailableUsers.Clear();
-
-            if (usersResult.IsSuccess && usersResult.Value is not null)
-            {
-                foreach (var user in usersResult.Value.Where(u => u.IsActive))
-                {
-                    AvailableUsers.Add(new LocalUserListItem
-                    {
-                        UserId = user.LocalUserId,
-                        DisplayName = user.DisplayName,
-                        Username = user.Username,
-                        HasPassword = user.HasLocalPassword,
-                        LastLoginAt = user.LastLoginAt
-                    });
-                }
-            }
-
-            _logger.LogInformation("Login view initialized. AvailableUsers={Count}", AvailableUsers.Count);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to initialize login view.");
-            ErrorMessage = $"Ошибка загрузки пользователей: {ex.Message}";
-        }
-    }
-
-    partial void OnSelectedUserChanged(LocalUserListItem? value)
-    {
-        ShowPasswordHint = value?.HasPassword == true;
-        Password = string.Empty;
-        ErrorMessage = string.Empty;
     }
 
     [RelayCommand(CanExecute = nameof(CanLogin))]
     private async Task LoginAsync()
     {
-        if (SelectedUser is null)
+        if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
+            ErrorMessage = UiStrings.Login_Error_EmptyFields;
             return;
         }
 
@@ -98,18 +64,17 @@ public sealed partial class LoginViewModel : ObservableObject
 
         try
         {
-            var password = ShowPasswordHint ? Password : null;
-            var result = await _loginService.LoginAsync(SelectedUser.UserId, password);
+            var result = await _loginService.LoginByUsernameAsync(Username, Password);
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("Login successful for user {UserId}", SelectedUser.UserId);
+                _logger.LogInformation("Login successful for username {Username}", Username);
                 CloseRequested?.Invoke(true);
             }
             else
             {
                 ErrorMessage = result.Error ?? "Ошибка входа.";
-                _logger.LogWarning("Login failed for user {UserId}: {Error}", SelectedUser.UserId, result.Error);
+                _logger.LogWarning("Login failed for username {Username}: {Error}", Username, result.Error);
             }
         }
         catch (Exception ex)
@@ -123,7 +88,71 @@ public sealed partial class LoginViewModel : ObservableObject
         }
     }
 
-    private bool CanLogin() => SelectedUser is not null && !IsLoggingIn;
+    [RelayCommand(CanExecute = nameof(CanUseBootstrap))]
+    private async Task OpenBootstrapAsync()
+    {
+        IsLoggingIn = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            _logger.LogInformation("Opening bootstrap wizard from login screen");
+            var bootstrapCompleted = await _bootstrapWizardLauncher.LaunchAsync(isReBootstrap: true);
+            if (!bootstrapCompleted)
+            {
+                return;
+            }
+
+            _currentSessionService.SetSession(new LocalSession
+            {
+                LocalUserId = Guid.NewGuid(),
+                DisplayName = "Root User",
+                Username = "root",
+                Role = "root",
+                IsRoot = true,
+                SiteContextSummary = "Bootstrap",
+                TokenStatus = TokenStatus.Valid,
+                LoggedInAt = DateTimeOffset.UtcNow,
+                AuthContextRefreshedAt = DateTimeOffset.UtcNow
+            });
+
+            _startupNavigationRequest.RequestOpenSettings();
+            CloseRequested?.Invoke(true);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Ошибка запуска Bootstrap: {ex.Message}";
+            _logger.LogError(ex, "Failed to open bootstrap wizard from login.");
+        }
+        finally
+        {
+            IsLoggingIn = false;
+        }
+    }
+
+    private bool CanLogin() =>
+        !IsLoggingIn &&
+        !string.IsNullOrWhiteSpace(Username) &&
+        !string.IsNullOrWhiteSpace(Password);
+
+    private bool CanUseBootstrap() => !IsLoggingIn;
+
+    partial void OnUsernameChanged(string value)
+    {
+        ErrorMessage = string.Empty;
+        LoginCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnPasswordChanged(string value)
+    {
+        ErrorMessage = string.Empty;
+        LoginCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsLoggingInChanged(bool value)
+    {
+        LoginCommand.NotifyCanExecuteChanged();
+        OpenBootstrapCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand]
     private void Cancel()
@@ -131,13 +160,4 @@ public sealed partial class LoginViewModel : ObservableObject
         _logger.LogInformation("Login cancelled by user.");
         CloseRequested?.Invoke(false);
     }
-}
-
-public sealed class LocalUserListItem
-{
-    public Guid UserId { get; init; }
-    public string DisplayName { get; init; } = string.Empty;
-    public string Username { get; init; } = string.Empty;
-    public bool HasPassword { get; init; }
-    public DateTimeOffset? LastLoginAt { get; init; }
 }

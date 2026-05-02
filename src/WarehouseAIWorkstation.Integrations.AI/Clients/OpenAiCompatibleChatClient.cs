@@ -87,6 +87,58 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient
         }
     }
 
+    public async IAsyncEnumerable<AiChatStreamChunk> SendChatStreamAsync(AiChatRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var validation = Validate(request);
+        if (!validation.IsSuccess)
+        {
+            throw new InvalidOperationException($"Request validation failed: {validation.Error}");
+        }
+
+        request.Stream = true;
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, BuildEndpoint(request.BaseUrl))
+        {
+            Content = new StringContent(BuildPayload(request), Encoding.UTF8, "application/json")
+        };
+        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", request.ApiKey);
+
+        using var response = await _httpClient.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync(ct);
+            throw new HttpRequestException($"AI provider returned {(int)response.StatusCode}: {errorBody}");
+        }
+
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var reader = new StreamReader(stream);
+
+        while (!reader.EndOfStream && !ct.IsCancellationRequested)
+        {
+            var line = await reader.ReadLineAsync(ct);
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            if (!line.StartsWith("data: "))
+                continue;
+
+            var data = line.Substring(6);
+            if (data == "[DONE]")
+                yield break;
+
+            AiChatStreamChunk? chunk = null;
+            try
+            {
+                chunk = ParseStreamChunk(data);
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning(ex, "Failed to parse SSE chunk: {Data}", data);
+            }
+            if (chunk != null)
+                yield return chunk;
+        }
+    }
+
     private static Result Validate(AiChatRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.BaseUrl))
@@ -130,7 +182,8 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient
                 ["role"] = message.Role,
                 ["content"] = message.Content
             }).ToArray(),
-            ["temperature"] = request.Temperature
+            ["temperature"] = request.Temperature,
+            ["stream"] = request.Stream
         };
 
         if (request.MaxTokens > 0)
@@ -204,5 +257,43 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient
         }
 
         return response;
+    }
+
+    private static AiChatStreamChunk? ParseStreamChunk(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+
+        var chunk = new AiChatStreamChunk
+        {
+            Id = root.TryGetProperty("id", out var idElement) && idElement.ValueKind == JsonValueKind.String
+                ? idElement.GetString()
+                : null
+        };
+
+        if (root.TryGetProperty("choices", out var choicesElement) &&
+            choicesElement.ValueKind == JsonValueKind.Array &&
+            choicesElement.GetArrayLength() > 0)
+        {
+            var choice = choicesElement[0];
+            chunk.Index = choice.TryGetProperty("index", out var indexElement) && indexElement.ValueKind == JsonValueKind.Number
+                ? indexElement.GetInt32()
+                : 0;
+
+            chunk.FinishReason = choice.TryGetProperty("finish_reason", out var finishElement) &&
+                                 finishElement.ValueKind == JsonValueKind.String
+                ? finishElement.GetString()
+                : null;
+
+            if (choice.TryGetProperty("delta", out var deltaElement) &&
+                deltaElement.ValueKind == JsonValueKind.Object &&
+                deltaElement.TryGetProperty("content", out var contentElement) &&
+                contentElement.ValueKind == JsonValueKind.String)
+            {
+                chunk.Delta = contentElement.GetString();
+            }
+        }
+
+        return chunk;
     }
 }

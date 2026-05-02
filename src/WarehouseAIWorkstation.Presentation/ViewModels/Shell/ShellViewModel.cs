@@ -18,6 +18,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly IRoleAwareNavigationResolver _navResolver;
     private readonly IAiVisibilityResolver _aiVisibilityResolver;
     private readonly ILogoutService _logoutService;
+    private readonly INavigationGuardService _navigationGuard;
 
     [ObservableProperty]
     private object? _currentPageViewModel;
@@ -58,6 +59,7 @@ public sealed partial class ShellViewModel : ObservableObject
         IRoleAwareNavigationResolver navResolver,
         IAiVisibilityResolver aiVisibilityResolver,
         ILogoutService logoutService,
+        INavigationGuardService navigationGuard,
         StatusBarViewModel statusBar,
         NotificationCenterViewModel notificationCenter)
     {
@@ -66,6 +68,7 @@ public sealed partial class ShellViewModel : ObservableObject
         _navResolver = navResolver;
         _aiVisibilityResolver = aiVisibilityResolver;
         _logoutService = logoutService;
+        _navigationGuard = navigationGuard;
         StatusBar = statusBar;
         NotificationCenter = notificationCenter;
 
@@ -105,7 +108,10 @@ public sealed partial class ShellViewModel : ObservableObject
             [AppPageKey.Recommendations] = new(AppPageKey.Recommendations, UiStrings.Nav_Recommendations),
             [AppPageKey.ToolLog] = new(AppPageKey.ToolLog, UiStrings.Nav_ToolLog),
             [AppPageKey.Diagnostics] = new(AppPageKey.Diagnostics, UiStrings.Nav_Diagnostics),
-            [AppPageKey.Settings] = new(AppPageKey.Settings, UiStrings.Nav_Settings)
+            [AppPageKey.Settings] = new(AppPageKey.Settings, UiStrings.Nav_Settings),
+            [AppPageKey.Balances] = new(AppPageKey.Balances, UiStrings.Nav_Balances),
+            [AppPageKey.Operations] = new(AppPageKey.Operations, UiStrings.Nav_Operations),
+            [AppPageKey.DocumentsPrint] = new(AppPageKey.DocumentsPrint, UiStrings.Nav_DocumentsPrint)
         };
 
         foreach (var pageKey in visiblePages)
@@ -164,6 +170,16 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         if (item is null || !item.IsEnabled)
         {
+            return;
+        }
+
+        if (_navigationGuard.IsNavigationBlocked)
+        {
+            System.Windows.MessageBox.Show(
+                _navigationGuard.BlockReason,
+                "Навигация заблокирована",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Warning);
             return;
         }
 

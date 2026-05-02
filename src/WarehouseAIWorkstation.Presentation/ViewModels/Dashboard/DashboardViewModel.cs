@@ -1,4 +1,8 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Services;
 using WarehouseAIWorkstation.Domain.Enums;
@@ -12,6 +16,7 @@ public sealed partial class DashboardViewModel : PageViewModelBase
     private readonly IDiagnosticsService _diagnosticsService;
     private readonly IAiVisibilityResolver _aiVisibilityResolver;
     private readonly ISettingsService _settingsService;
+    private readonly ILogger<DashboardViewModel> _logger;
 
     [ObservableProperty]
     private string _userDisplayName = string.Empty;
@@ -41,21 +46,28 @@ public sealed partial class DashboardViewModel : PageViewModelBase
         ICurrentSessionService sessionService,
         IDiagnosticsService diagnosticsService,
         IAiVisibilityResolver aiVisibilityResolver,
-        ISettingsService settingsService) : base(UiStrings.Nav_Dashboard)
+        ISettingsService settingsService,
+        ILogger<DashboardViewModel> logger) : base(UiStrings.Nav_Dashboard)
     {
         _sessionService = sessionService;
         _diagnosticsService = diagnosticsService;
         _aiVisibilityResolver = aiVisibilityResolver;
         _settingsService = settingsService;
+        _logger = logger;
 
         _sessionService.SessionChanged += OnSessionChanged;
         UpdateFromSession();
+        _ = RefreshAiVisibilityAsync();
         State = PageState.Data;
     }
 
     private void OnSessionChanged()
     {
-        System.Windows.Application.Current.Dispatcher.Invoke(UpdateFromSession);
+        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        {
+            UpdateFromSession();
+            _ = RefreshAiVisibilityAsync();
+        });
     }
 
     private void UpdateFromSession()
@@ -83,15 +95,29 @@ public sealed partial class DashboardViewModel : PageViewModelBase
         };
 
         SyncStatusText = $"Сайт: {session.SiteContextSummary ?? "не указан"}";
-
-        var settings = _settingsService.LoadAsync().Result.Value;
-        if (settings is not null)
-        {
-            _aiVisibilityResolver.Refresh(settings);
-        }
-
-        ShowAiSection = _aiVisibilityResolver.CanSeeAiFeatures();
-        AiStatusText = ShowAiSection ? "AI: доступен" : "AI: скрыт";
         LastActivityText = $"Последний вход: {session.LoggedInAt:dd.MM.yyyy HH:mm}";
+    }
+
+    private async Task RefreshAiVisibilityAsync()
+    {
+        try
+        {
+            var settingsResult = await _settingsService.LoadAsync().ConfigureAwait(false);
+            var settings = settingsResult.Value;
+            if (settings is not null)
+            {
+                _aiVisibilityResolver.Refresh(settings);
+            }
+
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                ShowAiSection = _aiVisibilityResolver.CanSeeAiFeatures();
+                AiStatusText = ShowAiSection ? "AI: доступен" : "AI: скрыт";
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to refresh AI visibility from settings");
+        }
     }
 }

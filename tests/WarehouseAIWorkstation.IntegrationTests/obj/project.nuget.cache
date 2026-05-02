@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "SkrUO3J9wSw=",
+  "dgSpecHash": "5XKqD/LvzYY=",
   "success": true,
-  "projectFilePath": "D:\\PROG\\WarehouseAIWorkstation\\tests\\WarehouseAIWorkstation.IntegrationTests\\WarehouseAIWorkstation.IntegrationTests.csproj",
+  "projectFilePath": "D:\\PROG\\Warehouse_solution\\WarehouseAIWorkstation\\tests\\WarehouseAIWorkstation.IntegrationTests\\WarehouseAIWorkstation.IntegrationTests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\steel\\.nuget\\packages\\communitytoolkit.mvvm\\8.2.1\\communitytoolkit.mvvm.8.2.1.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\microsoft.codecoverage\\17.11.1\\microsoft.codecoverage.17.11.1.nupkg.sha512",
@@ -32,7 +32,10 @@
     "C:\\Users\\steel\\.nuget\\packages\\xunit.core\\2.9.2\\xunit.core.2.9.2.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\xunit.extensibility.core\\2.9.2\\xunit.extensibility.core.2.9.2.nupkg.sha512",
     "C:\\Users\\steel\\.nuget\\packages\\xunit.extensibility.execution\\2.9.2\\xunit.extensibility.execution.2.9.2.nupkg.sha512",
-    "C:\\Users\\steel\\.nuget\\packages\\xunit.runner.visualstudio\\2.8.2\\xunit.runner.visualstudio.2.8.2.nupkg.sha512"
+    "C:\\Users\\steel\\.nuget\\packages\\xunit.runner.visualstudio\\2.8.2\\xunit.runner.visualstudio.2.8.2.nupkg.sha512",
+    "C:\\Users\\steel\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.26\\microsoft.netcore.app.ref.8.0.26.nupkg.sha512",
+    "C:\\Users\\steel\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.26\\microsoft.windowsdesktop.app.ref.8.0.26.nupkg.sha512",
+    "C:\\Users\\steel\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.26\\microsoft.aspnetcore.app.ref.8.0.26.nupkg.sha512"
   ],
   "logs": []
 }

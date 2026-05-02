@@ -19,6 +19,8 @@ public sealed partial class BootstrapWizardViewModel : ViewModelBase
     private string _syncServerUrl = string.Empty;
     private string _rootUserToken = string.Empty;
     private string _deviceToken = string.Empty;
+    private bool _isRootTokenVisible;
+    private bool _isDeviceTokenVisible;
     private string _currentStateText = UiStrings.Bootstrap_State_Editing;
     private string _generalMessage = string.Empty;
 
@@ -108,6 +110,18 @@ public sealed partial class BootstrapWizardViewModel : ViewModelBase
 
             InvalidateValidation();
         }
+    }
+
+    public bool IsRootTokenVisible
+    {
+        get => _isRootTokenVisible;
+        set => SetProperty(ref _isRootTokenVisible, value);
+    }
+
+    public bool IsDeviceTokenVisible
+    {
+        get => _isDeviceTokenVisible;
+        set => SetProperty(ref _isDeviceTokenVisible, value);
     }
 
     public string CurrentStateText

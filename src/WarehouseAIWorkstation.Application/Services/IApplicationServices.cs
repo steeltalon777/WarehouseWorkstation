@@ -19,6 +19,24 @@ public interface INavigationService
     void Navigate(AppPageKey pageKey);
 }
 
+public interface INavigationGuardService
+{
+    bool IsNavigationBlocked { get; }
+
+    string BlockReason { get; }
+
+    void SetBlock(string reason);
+
+    void ClearBlock();
+}
+
+public interface IStartupNavigationRequest
+{
+    void RequestOpenSettings();
+
+    bool ConsumeOpenSettingsRequest();
+}
+
 public interface IChatSessionService
 {
     Task<IReadOnlyList<ChatSessionSummary>> GetRecentSessionsAsync(CancellationToken cancellationToken = default);

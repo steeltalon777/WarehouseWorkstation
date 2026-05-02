@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using WarehouseAIWorkstation.Application.Contracts;
 using WarehouseAIWorkstation.Application.Models;
 using WarehouseAIWorkstation.Domain.AI;
+using WarehouseAIWorkstation.Domain.Attachments;
 using WarehouseAIWorkstation.Domain.Chat;
 using WarehouseAIWorkstation.Domain.Time;
 using WarehouseAIWorkstation.Shared.Results;
@@ -66,14 +67,22 @@ public sealed class ConversationRequestBuilder : IConversationRequestBuilder
         var systemContext = _promptContextBuilder.BuildSystemContext(mode, responseStyle, modelProfile, timeContext);
         var runtimeContext = _promptContextBuilder.BuildRuntimeContext(session, modelProfile, timeContext, tokenEstimate);
         var sessionAttachments = await _chatSessionStore.GetAttachmentsAsync(session.Id, ct);
-        var attachmentSummaries = _attachmentSummaryService.BuildSummaries(sessionAttachments);
+        var finalAttachments = sessionAttachments
+            .Where(a => a.ProcessingStatus is AttachmentProcessingStatus.Classified
+                or AttachmentProcessingStatus.ReadyForProcessing
+                or AttachmentProcessingStatus.Unsupported
+                or AttachmentProcessingStatus.Failed)
+            .ToArray();
+        var skippedCount = sessionAttachments.Count - finalAttachments.Length;
+        var attachmentSummaries = _attachmentSummaryService.BuildSummaries(finalAttachments);
         var attachmentContextBlock = _attachmentContextBuilder.BuildContextBlock(attachmentSummaries);
 
         _logger.LogInformation(
-            "Conversation turn request built. SessionId={SessionId}, HistoryCount={HistoryCount}, AttachmentCount={AttachmentCount}, HistoryLimit={HistoryLimit}, ContextLoadPercent={ContextLoadPercent}",
+            "Conversation turn request built. SessionId={SessionId}, HistoryCount={HistoryCount}, AttachmentCount={AttachmentCount}, SkippedAttachments={SkippedAttachments}, HistoryLimit={HistoryLimit}, ContextLoadPercent={ContextLoadPercent}",
             session.Id,
             history.Length,
-            sessionAttachments.Count,
+            finalAttachments.Length,
+            skippedCount,
             historyLimit,
             tokenEstimate.LoadPercent);
 
